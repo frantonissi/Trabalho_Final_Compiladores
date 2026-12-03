@@ -6,7 +6,7 @@ Projeto acadêmico da disciplina de **Teoria de Linguagens e Compiladores**, do 
 
 Estender o compilador da linguagem **Simples** para permitir a declaração e a chamada de **funções com retorno**, no estilo da linguagem C. O principal diferencial é o comando `retorne`, que pode encerrar uma função em diferentes pontos de seu corpo.
 
-## Funcionalidades previstas
+## Funcionalidades
 
 - Reconhecer as palavras reservadas `fn`, `fimfn` e `retorne`.
 - Permitir a declaração de funções com tipo de retorno e parâmetros.
@@ -73,24 +73,27 @@ Para executar o compilador com um programa de entrada:
 ./simples nomeprograma.simples
 ```
 
+O compilador também aceita `./simples nomeprograma` e gera `nomeprograma.mvs`. Execute a tradução na Máquina Virtual Simples.
+
 Para remover os arquivos gerados, usando o alvo previsto no `makefile`:
 
 ```bash
 make limpa
 ```
 
-## Casos de teste previstos
+## Casos de teste
 
-O projeto será validado com os quatro cenários apresentados no enunciado:
+As quatro traduções do enunciado foram reproduzidas e executadas na Máquina Virtual Simples.
 
 1. **Retorno condicional:** `maior(10 20)`.
 2. **Parâmetros e variável local:** `maior(x y)`.
 3. **Chamadas aninhadas:** `quadrado(quadrado(x))`.
 4. **Recursividade:** `fatorial(x)`.
 
-## Situação do projeto
+## Entrega e estudo
 
-**Em desenvolvimento.** As funcionalidades listadas acima representam os requisitos do trabalho, não uma confirmação de que todas já foram implementadas e testadas.
+- [Trabalho_Final_Compiladores.zip](Trabalho_Final_Compiladores.zip) contém os quatro arquivos solicitados para entrega.
+- [GUIA_DE_ESTUDO.md](GUIA_DE_ESTUDO.md) explica a implementação, os quadros de chamada da MVS e os casos de teste, com perguntas para a prova.
 
 ## Contexto acadêmico
 

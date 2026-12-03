@@ -1,109 +1,127 @@
+/*+---------------------------------------------------------------------
+ | UNIFAL - Universidade Federal de Alfenas.
+ | BACHARELADO EM CIENCIA DA COMPUTACAO.
+ | Trabalho ..: Funcao com retorno
+ | Disciplina : Teoria de Linguagens e Compiladores
+ | Professor .: Luiz Eduardo da Silva
+ | Aluno .....: Francisco Tóro Tonissi
+ | Data ......: 03/12/2026
+ +---------------------------------------------------------------------*/
 #include <stdio.h>
+#include <string.h>
+#include "sintatico.h"
 
-extern FILE *stderr;
-extern int nlinha;
+static void yyerror(const char *);
 
-void yyerror(const char *);
+enum { TAMTAB = 100 };
 
-enum
+typedef enum {
+    VAR_GLOBAL,
+    VAR_LOCAL,
+    PARAMETRO,
+    FUNCAO
+} Categoria;
+
+typedef struct {
+    char nome[TAM_NOME];
+    Tipo tipo;
+    Categoria categoria;
+    int endereco;
+    int quantidade_parametros;
+    Tipo tipos_parametros[TAMTAB];
+} Simbolo;
+
+static Simbolo tabsimb[TAMTAB];
+static int total_simbolos;
+static int inicio_escopo;
+
+static void erro_identificador(const char *mensagem, const char *nome)
 {
-    INT = 10,
-    LOG = 20
-};
-
-/*-----------------------------------
- * Estrutura da Pilha Semantica
- *-----------------------------------*/
-#define TAMPILHA 100
-struct
-{
-    int valor;
-    char tipo;
-} Pilha[TAMPILHA];
-
-int topo = -1;
-
-void empilha(int valor, char tipo)
-{
-    if (topo > TAMPILHA)
-        yyerror("Pilha Cheia");
-    Pilha[++topo].valor = valor;
-    Pilha[topo].tipo = tipo;
+    char erro[150];
+    snprintf(erro, sizeof erro, "%s: '%s'", mensagem, nome);
+    yyerror(erro);
 }
 
-int desempilha(char tipo)
+static int insere_simbolo(const char *nome, Tipo tipo, Categoria categoria, int endereco)
 {
-    if (topo == -1)
-        yyerror("Pilha Vazia");
-    if (Pilha[topo].tipo != tipo)
-        yyerror("Tipo diferente no desempilha");
-    return Pilha[topo--].valor;
+    for (int i = inicio_escopo; i < total_simbolos; i++)
+        if (strcmp(nome, tabsimb[i].nome) == 0)
+            erro_identificador("Identificador duplicado no mesmo escopo", nome);
+    if (total_simbolos >= TAMTAB)
+        yyerror("Tabela de símbolos cheia");
+
+    int posicao = total_simbolos++;
+    tabsimb[posicao] = (Simbolo){ .tipo = tipo, .categoria = categoria, .endereco = endereco };
+    strcpy(tabsimb[posicao].nome, nome);
+    return posicao;
 }
 
-void testatipo(int tipo1, int tipo2, int ret)
+static int busca_simbolo(const char *nome)
 {
-    int t2 = desempilha('t');
-    int t1 = desempilha('t');
+    for (int i = total_simbolos - 1; i >= 0; i--)
+        if (strcmp(nome, tabsimb[i].nome) == 0)
+            return i;
 
-    if (t1 != tipo1 || t2 != tipo2)
-        yyerror("Incompatibilidade de tipo!");
-
-    empilha(ret, 't');
+    erro_identificador("Identificador não encontrado", nome);
+    return -1;
 }
 
-void mostrapilha()
+static int busca_variavel(const char *nome)
 {
-    printf("Pilha = [");
-    for (int i = topo; i >= 0; i--)
-        printf("(%d,%c) ", Pilha[i].valor, Pilha[i].tipo);
-    printf("]\n");
+    int posicao = busca_simbolo(nome);
+    if (tabsimb[posicao].categoria == FUNCAO)
+        erro_identificador("Função usada como variável", nome);
+    return posicao;
 }
 
-/*-----------------------------------
- * Estrutura da Tabela de Símbolos
- *-----------------------------------*/
-
-#define TAMTAB 100
-typedef struct
+static int busca_funcao(const char *nome)
 {
-    char nome[30];
-    int tipo;
-    int end;
-} tiptab;
+    int posicao = busca_simbolo(nome);
+    if (tabsimb[posicao].categoria != FUNCAO)
+        erro_identificador("Identificador não é uma função", nome);
+    return posicao;
+}
 
-tiptab elemtab, tabsimb[TAMTAB];
-int topotab = -1;
-
-void inseresimbolo(tiptab elem)
+static void gera_acesso(FILE *saida, int posicao, const char *global, const char *local)
 {
-    int i;
-    for (i = topotab; i >= 0 && strcmp(elem.nome, tabsimb[i].nome) != 0; i--)
-        ;
-    if (i != -1)
-    {
-        yyerror("Identificador duplicado");
+    const Simbolo *simbolo = &tabsimb[posicao];
+    const char *instrucao = simbolo->categoria == VAR_GLOBAL ? global : local;
+    fprintf(saida, "\t%s\t%d\n", instrucao, simbolo->endereco);
+}
+
+static void gera_constante(FILE *saida, int valor)
+{
+    if (valor <= 99999) {
+        fprintf(saida, "\tCRCT\t%d\n", valor);
+        return;
     }
-    tabsimb[++topotab] = elem;
+
+    /* O leitor da MVS aceita operandos de até cinco dígitos. */
+    const int base = 10000;
+    gera_constante(saida, valor / base);
+    fprintf(saida, "\tCRCT\t%d\n\tMULT\n\tCRCT\t%d\n\tSOMA\n", base, valor % base);
 }
 
-int buscasimbolo(char *nome)
+static Tipo gera_operacao(FILE *saida, Tipo esquerda, Tipo direita, Tipo operandos,
+                          Tipo resultado, const char *instrucao)
 {
-    int i;
-    for (i = topotab; i >= 0 && strcmp(nome, tabsimb[i].nome) != 0; i--)
-        ;
-    if (i == -1)
-    {
-        yyerror("Identificador não encontrado");
-    }
-    return i;
+    if (esquerda != operandos || direita != operandos)
+        yyerror("Incompatibilidade de tipos na expressão");
+    fprintf(saida, "\t%s\n", instrucao);
+    return resultado;
 }
 
-void mostratabela()
+static void confere_argumento(Chamada *chamada, Tipo tipo)
 {
-    printf("%10s %3s %3s\n", "Nome", "Tipo", "End");
-    for (int i = 0; i <= topotab; i++)
-    {
-        printf("%10s %3d %3d\n", 
-             tabsimb[i].nome, tabsimb[i].tipo, tabsimb[i].end);
+    const Simbolo *funcao = &tabsimb[chamada->funcao];
+    int indice = chamada->quantidade;
+    if (indice >= funcao->quantidade_parametros)
+        erro_identificador("Argumentos em excesso na chamada da função", funcao->nome);
+    if (tipo != funcao->tipos_parametros[indice]) {
+        char erro[150];
+        snprintf(erro, sizeof erro, "Tipo incompatível no argumento %d da função '%s'",
+                 indice + 1, funcao->nome);
+        yyerror(erro);
     }
+    chamada->quantidade++;
 }

@@ -1,69 +1,87 @@
 %{
+/*+---------------------------------------------------------------------
+ | UNIFAL - Universidade Federal de Alfenas.
+ | BACHARELADO EM CIENCIA DA COMPUTACAO.
+ | Trabalho ..: Funcao com retorno
+ | Disciplina : Teoria de Linguagens e Compiladores
+ | Professor .: Luiz Eduardo da Silva
+ | Aluno .....: Francisco Tóro Tonissi
+ | Data ......: 03/12/2026
+ +---------------------------------------------------------------------*/
+#include <errno.h>
+#include <limits.h>
 #include "sintatico.h"
-int nlinha = 1;
-char atomo[30];
-void yyerror(const char *);
 
+static int nlinha = 1;
+static void yyerror(const char *);
+
+static int palavra_reservada(const char *nome)
+{
+    static const struct {
+        const char *nome;
+        int token;
+    } palavras[] = {
+        {"programa", T_PROG}, {"inicio", T_INICIO}, {"fimprograma", T_FIM},
+        {"leia", T_LEIA}, {"escreva", T_ESCREVA},
+        {"se", T_SE}, {"entao", T_ENTAO}, {"senao", T_SENAO}, {"fimse", T_FIMSE},
+        {"enquanto", T_ENQTO}, {"faca", T_FACA}, {"fimenquanto", T_FIMENQTO},
+        {"inteiro", T_INTEIRO}, {"logico", T_LOGICO}, {"div", T_DIV},
+        {"V", T_V}, {"F", T_F}, {"E", T_E}, {"OU", T_OU}, {"NAO", T_NAO},
+        {"fn", T_FUNCAO}, {"fimfn", T_FIMFUNCAO}, {"retorne", T_RETORNE}
+    };
+
+    for (size_t i = 0; i < sizeof palavras / sizeof palavras[0]; i++)
+        if (strcmp(nome, palavras[i].nome) == 0)
+            return palavras[i].token;
+    return 0;
+}
 %}
 
-identificador [a-zA-Z]([a-zA-Z]|[0-9])*
-numero [0-9]+
-espaco [ \t]+
-novalinha [\n]
+%option noyywrap noinput nounput nodefault
+
+identificador [a-zA-Z][a-zA-Z0-9]*
+numero        [0-9]+
 
 %%
-programa          { return T_PROG; }
-inicio            { return T_INICIO; }
-fimprograma       { return T_FIM; }
-leia              { return T_LEIA; }
-escreva           { return T_ESCREVA; }
-se                { return T_SE; }
-entao             { return T_ENTAO; }
-senao             { return T_SENAO; }
-fimse             { return T_FIMSE; }
-enquanto          { return T_ENQTO; }
-faca              { return T_FACA; }
-fimenquanto       { return T_FIMENQTO; }
-
-inteiro           { return T_INTEIRO; }
-logico            { return T_LOGICO; }
-
-V                 { return T_V; }
-F                 { return T_F; }
-
 "+"               { return T_MAIS; }
 "-"               { return T_MENOS; }
 "*"               { return T_VEZES; }
-div               { return T_DIV; }
 ">"               { return T_MAIOR; }
 "<"               { return T_MENOR; }
 "="               { return T_IGUAL; }
-E                 { return T_E; }
-OU                { return T_OU; }
-NAO               { return T_NAO; }
 "<-"              { return T_ATRIB; }
-"("               { return T_ABRE;}
+"("               { return T_ABRE; }
 ")"               { return T_FECHA; }
 
-{identificador}   { 
-                     strcpy(atomo, yytext);
-                     return T_IDENTIF; 
-                  }
-{numero}          { 
-                     strcpy(atomo, yytext);
-                     return T_NUMERO; 
-                  }
-{espaco}          {  }
-{novalinha}       {  nlinha++; }
+{identificador}"("? {
+    int seguido_de_abre = yytext[yyleng - 1] == '(';
+    if (seguido_de_abre)
+        yyless(yyleng - 1);
 
-.                 { 
-                      char msg[100];
-                      sprintf(msg, "  símbolo %s desconhecido!", yytext);
-                      yyerror(msg); 
-                  }
-%%
+    int token = palavra_reservada(yytext);
+    if (token)
+        return token;
+    if (yyleng >= TAM_NOME)
+        yyerror("Identificador excede 29 caracteres");
 
-
-int yywrap() {
-  return 1;
+    memcpy(yylval.nome, yytext, (size_t)yyleng + 1);
+    return seguido_de_abre ? T_NOME_FUNCAO : T_IDENTIF;
 }
+
+{numero} {
+    errno = 0;
+    long valor = strtol(yytext, NULL, 10);
+    if (errno == ERANGE || valor > INT_MAX)
+        yyerror("Constante inteira fora do intervalo");
+    yylval.numero = (int)valor;
+    return T_NUMERO;
+}
+
+[ \t\r]+          { }
+\n                { nlinha++; }
+.                 {
+    char mensagem[100];
+    snprintf(mensagem, sizeof mensagem, "Símbolo '%s' desconhecido", yytext);
+    yyerror(mensagem);
+}
+%%
