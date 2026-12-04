@@ -5,13 +5,15 @@
  | Trabalho ..: Funcao com retorno
  | Disciplina : Teoria de Linguagens e Compiladores
  | Professor .: Luiz Eduardo da Silva
- | Aluno .....: Francisco Tóro Tonissi
+ | Aluno .....: Francisco Tóro Tonissi ra: 2025.1.08.025
+ | Aluno .....: Guilherme de Oliveira Aredes ra: 2025.1.08.026
  | Data ......: 03/12/2026
  +---------------------------------------------------------------------*/
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include "sintatico.h"
 #include "lexico.c"
@@ -23,12 +25,12 @@ static int rotulo;
 static int funcao_atual = -1;
 static char *nome_temporario;
 
-static void declara_variavel(const char *nome, Tipo tipo)
+static void declara_variavel(const char *nome, Tipo tipo, int linha)
 {
     if (funcao_atual < 0)
-        insere_simbolo(nome, tipo, VAR_GLOBAL, total_globais++);
+        insere_simbolo(nome, tipo, VAR_GLOBAL, total_globais++, linha);
     else
-        insere_simbolo(nome, tipo, VAR_LOCAL, total_locais++);
+        insere_simbolo(nome, tipo, VAR_LOCAL, total_locais++, linha);
 }
 %}
 
@@ -93,6 +95,7 @@ static void declara_variavel(const char *nome, Tipo tipo)
 
 %define parse.error custom
 %define parse.lac full
+%locations
 
 %left T_E T_OU
 %left T_IGUAL
@@ -128,8 +131,8 @@ variaveis
     ;
 
 lista_variaveis
-    : tipo T_IDENTIF                     { declara_variavel($2, $1); $$ = $1; }
-    | lista_variaveis T_IDENTIF          { declara_variavel($2, $1); $$ = $1; }
+    : tipo T_IDENTIF                     { declara_variavel($2, $1, @2.first_line); $$ = $1; }
+    | lista_variaveis T_IDENTIF          { declara_variavel($2, $1, @2.first_line); $$ = $1; }
     ;
 
 tipo
@@ -152,7 +155,7 @@ funcao
       lista_comandos T_FIMFUNCAO
         {
             if (!$5)
-                erro_identificador("Função pode chegar a fimfn sem executar retorne",
+                erro_identificador(@6.first_line, "Função pode chegar a fimfn sem executar retorne",
                                    tabsimb[funcao_atual].nome);
             total_simbolos = inicio_escopo;
             inicio_escopo = 0;
@@ -165,7 +168,7 @@ cabecalho_funcao
         {
             if (!rotulo)
                 fprintf(yyout, "\tDSVS\tL0\n");
-            funcao_atual = insere_simbolo($3, $2, FUNCAO, ++rotulo);
+            funcao_atual = insere_simbolo($3, $2, FUNCAO, ++rotulo, @3.first_line);
             inicio_escopo = total_simbolos;
             total_locais = 0;
         }
@@ -181,7 +184,7 @@ parametros
     : %empty
     | parametros tipo T_IDENTIF
         {
-            insere_simbolo($3, $2, PARAMETRO, 0);
+            insere_simbolo($3, $2, PARAMETRO, 0, @3.first_line);
             Simbolo *funcao = &tabsimb[funcao_atual];
             funcao->tipos_parametros[funcao->quantidade_parametros++] = $2;
         }
@@ -204,7 +207,7 @@ comando
 leitura
     : T_LEIA T_IDENTIF
         {
-            int posicao = busca_variavel($2);
+            int posicao = busca_variavel($2, @2.first_line);
             fprintf(yyout, "\tLEIA\n");
             gera_acesso(yyout, posicao, "ARZG", "ARZL");
         }
@@ -223,7 +226,7 @@ repeticao
       expressao T_FACA
         <numero>{
             if ($3 != LOG)
-                yyerror("Incompatibilidade de tipo na repetição");
+                erro_na_linha(@3.first_line, "Incompatibilidade de tipo na repetição");
             $$ = ++rotulo;
             fprintf(yyout, "\tDSVF\tL%d\n", $$);
         }[fim_laco]
@@ -238,7 +241,7 @@ selecao
     : T_SE expressao T_ENTAO
         <numero>{
             if ($2 != LOG)
-                yyerror("Incompatibilidade de tipo na seleção");
+                erro_na_linha(@2.first_line, "Incompatibilidade de tipo na seleção");
             $$ = ++rotulo;
             fprintf(yyout, "\tDSVF\tL%d\n", $$);
         }[rotulo_senao]
@@ -258,9 +261,9 @@ selecao
 atribuicao
     : T_IDENTIF T_ATRIB expressao
         {
-            int posicao = busca_variavel($1);
+            int posicao = busca_variavel($1, @1.first_line);
             if ($3 != tabsimb[posicao].tipo)
-                yyerror("Incompatibilidade de tipos na atribuição");
+                erro_na_linha(@2.first_line, "Incompatibilidade de tipos na atribuição");
             gera_acesso(yyout, posicao, "ARZG", "ARZL");
         }
     ;
@@ -269,14 +272,15 @@ retorno
     : T_RETORNE
         {
             if (funcao_atual < 0)
-                yyerror("retorne só pode ser usado dentro de função");
+                erro_na_linha(@1.first_line, "retorne só pode ser usado dentro de função");
         }
       expressao
         {
             const Simbolo *funcao = &tabsimb[funcao_atual];
             int quantidade = funcao->quantidade_parametros;
             if ($3 != funcao->tipo)
-                erro_identificador("Tipo incompatível no retorno da função", funcao->nome);
+                erro_identificador(@1.first_line, "Tipo incompatível no retorno da função",
+                                   funcao->nome);
             fprintf(yyout, "\tARZL\t%d\n", -quantidade - 3);
             if (total_locais)
                 fprintf(yyout, "\tDMEM\t%d\n", total_locais);
@@ -285,22 +289,22 @@ retorno
     ;
 
 expressao
-    : expressao T_VEZES expressao        { $$ = gera_operacao(yyout, $1, $3, INT, INT, "MULT"); }
-    | expressao T_DIV expressao          { $$ = gera_operacao(yyout, $1, $3, INT, INT, "DIVI"); }
-    | expressao T_MAIS expressao         { $$ = gera_operacao(yyout, $1, $3, INT, INT, "SOMA"); }
-    | expressao T_MENOS expressao        { $$ = gera_operacao(yyout, $1, $3, INT, INT, "SUBT"); }
-    | expressao T_MAIOR expressao        { $$ = gera_operacao(yyout, $1, $3, INT, LOG, "CMMA"); }
-    | expressao T_MENOR expressao        { $$ = gera_operacao(yyout, $1, $3, INT, LOG, "CMME"); }
-    | expressao T_IGUAL expressao        { $$ = gera_operacao(yyout, $1, $3, INT, LOG, "CMIG"); }
-    | expressao T_E expressao            { $$ = gera_operacao(yyout, $1, $3, LOG, LOG, "CONJ"); }
-    | expressao T_OU expressao           { $$ = gera_operacao(yyout, $1, $3, LOG, LOG, "DISJ"); }
+    : expressao T_VEZES expressao        { $$ = gera_operacao(yyout, $1, $3, INT, INT, "MULT", @2.first_line); }
+    | expressao T_DIV expressao          { $$ = gera_operacao(yyout, $1, $3, INT, INT, "DIVI", @2.first_line); }
+    | expressao T_MAIS expressao         { $$ = gera_operacao(yyout, $1, $3, INT, INT, "SOMA", @2.first_line); }
+    | expressao T_MENOS expressao        { $$ = gera_operacao(yyout, $1, $3, INT, INT, "SUBT", @2.first_line); }
+    | expressao T_MAIOR expressao        { $$ = gera_operacao(yyout, $1, $3, INT, LOG, "CMMA", @2.first_line); }
+    | expressao T_MENOR expressao        { $$ = gera_operacao(yyout, $1, $3, INT, LOG, "CMME", @2.first_line); }
+    | expressao T_IGUAL expressao        { $$ = gera_operacao(yyout, $1, $3, INT, LOG, "CMIG", @2.first_line); }
+    | expressao T_E expressao            { $$ = gera_operacao(yyout, $1, $3, LOG, LOG, "CONJ", @2.first_line); }
+    | expressao T_OU expressao           { $$ = gera_operacao(yyout, $1, $3, LOG, LOG, "DISJ", @2.first_line); }
     | termo                             { $$ = $1; }
     ;
 
 termo
     : T_IDENTIF
         {
-            int posicao = busca_variavel($1);
+            int posicao = busca_variavel($1, @1.first_line);
             gera_acesso(yyout, posicao, "CRVG", "CRVL");
             $$ = tabsimb[posicao].tipo;
         }
@@ -322,7 +326,7 @@ termo
     | T_NAO termo
         {
             if ($2 != LOG)
-                yyerror("O operando de NAO precisa ser logico");
+                erro_na_linha(@1.first_line, "O operando de NAO precisa ser logico");
             fprintf(yyout, "\tNEGA\n");
             $$ = LOG;
         }
@@ -335,7 +339,8 @@ chamada
         {
             const Simbolo *funcao = &tabsimb[$1.funcao];
             if ($1.quantidade != funcao->quantidade_parametros)
-                erro_identificador("Argumentos insuficientes na chamada da função", funcao->nome);
+                erro_identificador(@2.first_line, "Argumentos insuficientes na chamada da função",
+                                   funcao->nome);
             fprintf(yyout, "\tSVCP\n\tDSVS\tL%d\n", funcao->endereco);
             $$ = funcao->tipo;
         }
@@ -344,21 +349,26 @@ chamada
 argumentos
     : T_NOME_FUNCAO T_ABRE
         {
-            $$ = (Chamada){ .funcao = busca_funcao($1), .quantidade = 0 };
+            $$ = (Chamada){ .funcao = busca_funcao($1, @1.first_line), .quantidade = 0 };
             fprintf(yyout, "\tAMEM\t1\n");
         }
     | argumentos expressao
         {
             $$ = $1;
-            confere_argumento(&$$, $2);
+            confere_argumento(&$$, $2, @2.first_line);
         }
     ;
 %%
 
+static void erro_na_linha(int linha, const char *mensagem)
+{
+    fprintf(stderr, "Erro na linha %d.\n  %s\n", linha, mensagem);
+    exit(10);
+}
+
 static void yyerror(const char *mensagem)
 {
-    fprintf(stderr, "Erro na linha %d.\n  %s\n", nlinha, mensagem);
-    exit(10);
+    erro_na_linha(nlinha, mensagem);
 }
 
 static int yyreport_syntax_error(const yypcontext_t *contexto)
@@ -368,8 +378,10 @@ static int yyreport_syntax_error(const yypcontext_t *contexto)
     if (quantidade < 0)
         return quantidade;
 
+    yysymbol_kind_t encontrado = yypcontext_token(contexto);
+    int linha = encontrado == YYSYMBOL_YYEOF ? nlinha : yypcontext_location(contexto)->first_line;
     fprintf(stderr, "Erro de sintaxe na linha %d.\n  Símbolo encontrado: %s\n",
-            nlinha, yysymbol_name(yypcontext_token(contexto)));
+            linha, yysymbol_name(encontrado));
     if (quantidade) {
         fprintf(stderr, "  Símbolos esperados: %s", yysymbol_name(esperados[0]));
         for (int i = 1; i < quantidade; i++)
@@ -412,6 +424,18 @@ int main(int argc, char *argv[])
     yyin = fopen(entrada, "r");
     if (!yyin) {
         perror(entrada);
+        return 20;
+    }
+
+    struct stat info_entrada;
+    if (fstat(fileno(yyin), &info_entrada) != 0) {
+        perror(entrada);
+        fclose(yyin);
+        return 20;
+    }
+    if (S_ISDIR(info_entrada.st_mode)) {
+        fprintf(stderr, "%s é um diretório\n", entrada);
+        fclose(yyin);
         return 20;
     }
 

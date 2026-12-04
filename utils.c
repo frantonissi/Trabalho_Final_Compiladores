@@ -4,14 +4,15 @@
  | Trabalho ..: Funcao com retorno
  | Disciplina : Teoria de Linguagens e Compiladores
  | Professor .: Luiz Eduardo da Silva
- | Aluno .....: Francisco Tóro Tonissi
+ | Aluno .....: Francisco Tóro Tonissi ra: 2025.1.08.025
+ | Aluno .....: Guilherme de Oliveira Aredes ra: 2025.1.08.026
  | Data ......: 03/12/2026
  +---------------------------------------------------------------------*/
 #include <stdio.h>
 #include <string.h>
 #include "sintatico.h"
 
-static void yyerror(const char *);
+static void erro_na_linha(int linha, const char *mensagem);
 
 enum { TAMTAB = 100 };
 
@@ -35,20 +36,21 @@ static Simbolo tabsimb[TAMTAB];
 static int total_simbolos;
 static int inicio_escopo;
 
-static void erro_identificador(const char *mensagem, const char *nome)
+static void erro_identificador(int linha, const char *mensagem, const char *nome)
 {
     char erro[150];
     snprintf(erro, sizeof erro, "%s: '%s'", mensagem, nome);
-    yyerror(erro);
+    erro_na_linha(linha, erro);
 }
 
-static int insere_simbolo(const char *nome, Tipo tipo, Categoria categoria, int endereco)
+static int insere_simbolo(const char *nome, Tipo tipo, Categoria categoria, int endereco,
+                          int linha)
 {
     for (int i = inicio_escopo; i < total_simbolos; i++)
         if (strcmp(nome, tabsimb[i].nome) == 0)
-            erro_identificador("Identificador duplicado no mesmo escopo", nome);
+            erro_identificador(linha, "Identificador duplicado no mesmo escopo", nome);
     if (total_simbolos >= TAMTAB)
-        yyerror("Tabela de símbolos cheia");
+        erro_na_linha(linha, "Tabela de símbolos cheia");
 
     int posicao = total_simbolos++;
     tabsimb[posicao] = (Simbolo){ .tipo = tipo, .categoria = categoria, .endereco = endereco };
@@ -56,29 +58,29 @@ static int insere_simbolo(const char *nome, Tipo tipo, Categoria categoria, int 
     return posicao;
 }
 
-static int busca_simbolo(const char *nome)
+static int busca_simbolo(const char *nome, int linha)
 {
     for (int i = total_simbolos - 1; i >= 0; i--)
         if (strcmp(nome, tabsimb[i].nome) == 0)
             return i;
 
-    erro_identificador("Identificador não encontrado", nome);
+    erro_identificador(linha, "Identificador não encontrado", nome);
     return -1;
 }
 
-static int busca_variavel(const char *nome)
+static int busca_variavel(const char *nome, int linha)
 {
-    int posicao = busca_simbolo(nome);
+    int posicao = busca_simbolo(nome, linha);
     if (tabsimb[posicao].categoria == FUNCAO)
-        erro_identificador("Função usada como variável", nome);
+        erro_identificador(linha, "Função usada como variável", nome);
     return posicao;
 }
 
-static int busca_funcao(const char *nome)
+static int busca_funcao(const char *nome, int linha)
 {
-    int posicao = busca_simbolo(nome);
+    int posicao = busca_simbolo(nome, linha);
     if (tabsimb[posicao].categoria != FUNCAO)
-        erro_identificador("Identificador não é uma função", nome);
+        erro_identificador(linha, "Identificador não é uma função", nome);
     return posicao;
 }
 
@@ -103,25 +105,25 @@ static void gera_constante(FILE *saida, int valor)
 }
 
 static Tipo gera_operacao(FILE *saida, Tipo esquerda, Tipo direita, Tipo operandos,
-                          Tipo resultado, const char *instrucao)
+                          Tipo resultado, const char *instrucao, int linha)
 {
     if (esquerda != operandos || direita != operandos)
-        yyerror("Incompatibilidade de tipos na expressão");
+        erro_na_linha(linha, "Incompatibilidade de tipos na expressão");
     fprintf(saida, "\t%s\n", instrucao);
     return resultado;
 }
 
-static void confere_argumento(Chamada *chamada, Tipo tipo)
+static void confere_argumento(Chamada *chamada, Tipo tipo, int linha)
 {
     const Simbolo *funcao = &tabsimb[chamada->funcao];
     int indice = chamada->quantidade;
     if (indice >= funcao->quantidade_parametros)
-        erro_identificador("Argumentos em excesso na chamada da função", funcao->nome);
+        erro_identificador(linha, "Argumentos em excesso na chamada da função", funcao->nome);
     if (tipo != funcao->tipos_parametros[indice]) {
         char erro[150];
         snprintf(erro, sizeof erro, "Tipo incompatível no argumento %d da função '%s'",
                  indice + 1, funcao->nome);
-        yyerror(erro);
+        erro_na_linha(linha, erro);
     }
     chamada->quantidade++;
 }

@@ -5,7 +5,8 @@
  | Trabalho ..: Funcao com retorno
  | Disciplina : Teoria de Linguagens e Compiladores
  | Professor .: Luiz Eduardo da Silva
- | Aluno .....: Francisco Tóro Tonissi
+ | Aluno .....: Francisco Tóro Tonissi ra: 2025.1.08.025
+ | Aluno .....: Guilherme de Oliveira Aredes ra: 2025.1.08.026
  | Data ......: 03/12/2026
  +---------------------------------------------------------------------*/
 #include <errno.h>
@@ -13,7 +14,10 @@
 #include "sintatico.h"
 
 static int nlinha = 1;
+static void erro_na_linha(int linha, const char *mensagem);
 static void yyerror(const char *);
+
+#define YY_USER_ACTION yylloc.first_line = yylloc.last_line = nlinha;
 
 static int palavra_reservada(const char *nome)
 {
