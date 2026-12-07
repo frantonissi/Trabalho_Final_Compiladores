@@ -1,6 +1,6 @@
 Grammar
 
-    0 $accept: programa "fim do arquivo"
+    0 $accept: programa $end
 
     1 $@1: ε
 
@@ -8,127 +8,141 @@ Grammar
 
     3 $@3: ε
 
-    4 programa: "programa" "identificador" $@1 variaveis $@2 funcoes "inicio" $@3 lista_comandos "fimprograma"
+    4 programa: cabecalho $@1 variaveis $@2 funcoes T_INICIO $@3 bloco_comandos T_FIM
 
-    5 variaveis: ε
-    6          | variaveis lista_variaveis
+    5 cabecalho: T_PROG T_IDENTIF
 
-    7 lista_variaveis: tipo "identificador"
-    8                | lista_variaveis "identificador"
+    6 variaveis: ε
+    7          | tipo lista_variaveis variaveis
 
-    9 tipo: "logico"
-   10     | "inteiro"
+    8 tipo: T_LOGICO
+    9     | T_INTEIRO
 
-   11 funcoes: ε
-   12        | funcoes funcao
+   10 lista_variaveis: variavel
+   11                | lista_variaveis variavel
 
-   13 $@4: ε
+   12 variavel: T_IDENTIF
 
-   14 funcao: cabecalho_funcao variaveis "inicio" $@4 lista_comandos "fimfn"
+   13 funcoes: ε
+   14        | funcoes funcao
 
-   15 $@5: ε
+   15 $@4: ε
 
-   16 cabecalho_funcao: "fn" tipo "nome de função seguido de '(' sem espaço" $@5 "(" parametros ")"
+   16 funcao: cabecalho_funcao variaveis T_INICIO $@4 bloco_comandos T_FIMFUNCAO
 
-   17 parametros: ε
-   18           | parametros tipo "identificador"
+   17 $@5: ε
 
-   19 lista_comandos: ε
-   20               | lista_comandos comando
+   18 cabecalho_funcao: T_FUNCAO tipo T_NOME_FUNCAO $@5 T_ABRE parametros T_FECHA
 
-   21 comando: leitura
-   22        | escrita
-   23        | repeticao
-   24        | selecao
-   25        | atribuicao
-   26        | retorno
+   19 parametros: ε
+   20           | parametros tipo T_IDENTIF
 
-   27 leitura: "leia" "identificador"
+   21 $@6: ε
 
-   28 escrita: "escreva" expressao
+   22 bloco_comandos: $@6 lista_comandos
 
-   29 @6: ε
+   23 lista_comandos: ε
+   24               | comando lista_comandos
 
-   30 @7: ε
+   25 comando: leitura
+   26        | escrita
+   27        | repeticao
+   28        | selecao
+   29        | atribuicao
+   30        | retorno
 
-   31 repeticao: "enquanto" @6 expressao "faca" @7 lista_comandos "fimenquanto"
+   31 leitura: T_LEIA T_IDENTIF
 
-   32 @8: ε
+   32 escrita: T_ESCREVA expressao
 
-   33 @9: ε
+   33 $@7: ε
 
-   34 selecao: "se" expressao "entao" @8 lista_comandos "senao" @9 lista_comandos "fimse"
+   34 $@8: ε
 
-   35 atribuicao: "identificador" "<-" expressao
+   35 repeticao: T_ENQTO $@7 expressao T_FACA $@8 bloco_comandos T_FIMENQTO
 
-   36 $@10: ε
+   36 $@9: ε
 
-   37 retorno: "retorne" $@10 expressao
+   37 $@10: ε
 
-   38 expressao: expressao "*" expressao
-   39          | expressao "div" expressao
-   40          | expressao "+" expressao
-   41          | expressao "-" expressao
-   42          | expressao ">" expressao
-   43          | expressao "<" expressao
-   44          | expressao "=" expressao
-   45          | expressao "E" expressao
-   46          | expressao "OU" expressao
-   47          | termo
+   38 selecao: T_SE expressao T_ENTAO $@9 bloco_comandos T_SENAO $@10 bloco_comandos T_FIMSE
 
-   48 termo: "identificador"
-   49      | "número"
-   50      | "V"
-   51      | "F"
-   52      | "NAO" termo
-   53      | "(" expressao ")"
-   54      | chamada
+   39 $@11: ε
 
-   55 chamada: argumentos ")"
+   40 atribuicao: T_IDENTIF $@11 T_ATRIB expressao
 
-   56 argumentos: "nome de função seguido de '(' sem espaço" "("
-   57           | argumentos expressao
+   41 $@12: ε
+
+   42 retorno: T_RETORNE $@12 expressao
+
+   43 expressao: expressao T_VEZES expressao
+   44          | expressao T_DIV expressao
+   45          | expressao T_MAIS expressao
+   46          | expressao T_MENOS expressao
+   47          | expressao T_MAIOR expressao
+   48          | expressao T_MENOR expressao
+   49          | expressao T_IGUAL expressao
+   50          | expressao T_E expressao
+   51          | expressao T_OU expressao
+   52          | termo
+
+   53 termo: T_IDENTIF
+   54      | T_NUMERO
+   55      | T_V
+   56      | T_F
+   57      | T_NAO termo
+   58      | T_ABRE expressao T_FECHA
+   59      | chamada
+
+   60 chamada: inicio_chamada argumentos T_FECHA
+
+   61 $@13: ε
+
+   62 inicio_chamada: T_NOME_FUNCAO $@13 T_ABRE
+
+   63 argumentos: ε
+   64           | argumentos expressao
 
 
 Terminals, with rules where they appear
 
-    "fim do arquivo" (0) 0
+    $end (0) 0
     error (256)
-    "programa" (258) 4
-    "inicio" (259) 4 14
-    "fimprograma" (260) 4
-    "identificador" <nome> (261) 4 7 8 18 27 35 48
-    "nome de função seguido de '(' sem espaço" <nome> (262) 16 56
-    "leia" (263) 27
-    "escreva" (264) 28
-    "enquanto" (265) 31
-    "faca" (266) 31
-    "fimenquanto" (267) 31
-    "se" (268) 34
-    "entao" (269) 34
-    "senao" (270) 34
-    "fimse" (271) 34
-    "<-" (272) 35
-    "*" (273) 38
-    "div" (274) 39
-    "+" (275) 40
-    "-" (276) 41
-    ">" (277) 42
-    "<" (278) 43
-    "=" (279) 44
-    "E" (280) 45
-    "OU" (281) 46
-    "V" (282) 50
-    "F" (283) 51
-    "número" <numero> (284) 49
-    "NAO" (285) 52
-    "(" (286) 16 53 56
-    ")" (287) 16 53 55
-    "logico" (288) 9
-    "inteiro" (289) 10
-    "fn" (290) 16
-    "fimfn" (291) 14
-    "retorne" (292) 37
+    T_PROG (258) 5
+    T_INICIO (259) 4 16
+    T_FIM (260) 4
+    T_IDENTIF (261) 5 12 20 31 40 53
+    T_NOME_FUNCAO (262) 18 62
+    T_NUMERO (263) 54
+    T_LEIA (264) 31
+    T_ESCREVA (265) 32
+    T_ENQTO (266) 35
+    T_FACA (267) 35
+    T_FIMENQTO (268) 35
+    T_SE (269) 38
+    T_ENTAO (270) 38
+    T_SENAO (271) 38
+    T_FIMSE (272) 38
+    T_ATRIB (273) 40
+    T_VEZES (274) 43
+    T_DIV (275) 44
+    T_MAIS (276) 45
+    T_MENOS (277) 46
+    T_MAIOR (278) 47
+    T_MENOR (279) 48
+    T_IGUAL (280) 49
+    T_E (281) 50
+    T_OU (282) 51
+    T_V (283) 55
+    T_F (284) 56
+    T_NAO (285) 57
+    T_ABRE (286) 18 58 62
+    T_FECHA (287) 18 58 60
+    T_LOGICO (288) 8
+    T_INTEIRO (289) 9
+    T_FUNCAO (290) 18
+    T_FIMFUNCAO (291) 16
+    T_RETORNE (292) 42
 
 
 Nonterminals, with rules where they appear
@@ -147,1376 +161,1434 @@ Nonterminals, with rules where they appear
     $@3 (42)
         on left: 3
         on right: 4
-    variaveis (43)
-        on left: 5 6
-        on right: 4 6 14
-    lista_variaveis <tipo> (44)
-        on left: 7 8
-        on right: 6 8
-    tipo <tipo> (45)
-        on left: 9 10
-        on right: 7 16 18
-    funcoes (46)
-        on left: 11 12
-        on right: 4 12
-    funcao (47)
-        on left: 14
-        on right: 12
-    $@4 (48)
-        on left: 13
-        on right: 14
-    cabecalho_funcao (49)
+    cabecalho (43)
+        on left: 5
+        on right: 4
+    variaveis (44)
+        on left: 6 7
+        on right: 4 7 16
+    tipo (45)
+        on left: 8 9
+        on right: 7 18 20
+    lista_variaveis (46)
+        on left: 10 11
+        on right: 7 11
+    variavel (47)
+        on left: 12
+        on right: 10 11
+    funcoes (48)
+        on left: 13 14
+        on right: 4 14
+    funcao (49)
         on left: 16
         on right: 14
-    $@5 (50)
+    $@4 (50)
         on left: 15
         on right: 16
-    parametros (51)
-        on left: 17 18
-        on right: 16 18
-    lista_comandos <numero> (52)
+    cabecalho_funcao (51)
+        on left: 18
+        on right: 16
+    $@5 (52)
+        on left: 17
+        on right: 18
+    parametros (53)
         on left: 19 20
-        on right: 4 14 20 31 34
-    comando <numero> (53)
-        on left: 21 22 23 24 25 26
-        on right: 20
-    leitura (54)
-        on left: 27
-        on right: 21
-    escrita (55)
-        on left: 28
+        on right: 18 20
+    bloco_comandos (54)
+        on left: 22
+        on right: 4 16 35 38
+    $@6 (55)
+        on left: 21
         on right: 22
-    repeticao (56)
-        on left: 31
-        on right: 23
-    @6 <numero> (57)
-        on left: 29
-        on right: 31
-    @7 <numero> (58)
-        on left: 30
-        on right: 31
-    selecao <numero> (59)
-        on left: 34
+    lista_comandos (56)
+        on left: 23 24
+        on right: 22 24
+    comando (57)
+        on left: 25 26 27 28 29 30
         on right: 24
-    @8 <numero> (60)
-        on left: 32
-        on right: 34
-    @9 <numero> (61)
-        on left: 33
-        on right: 34
-    atribuicao (62)
-        on left: 35
+    leitura (58)
+        on left: 31
         on right: 25
-    retorno (63)
-        on left: 37
+    escrita (59)
+        on left: 32
         on right: 26
-    $@10 (64)
+    repeticao (60)
+        on left: 35
+        on right: 27
+    $@7 (61)
+        on left: 33
+        on right: 35
+    $@8 (62)
+        on left: 34
+        on right: 35
+    selecao (63)
+        on left: 38
+        on right: 28
+    $@9 (64)
         on left: 36
-        on right: 37
-    expressao <tipo> (65)
-        on left: 38 39 40 41 42 43 44 45 46 47
-        on right: 28 31 34 35 37 38 39 40 41 42 43 44 45 46 53 57
-    termo <tipo> (66)
-        on left: 48 49 50 51 52 53 54
-        on right: 47 52
-    chamada <tipo> (67)
-        on left: 55
-        on right: 54
-    argumentos <chamada> (68)
-        on left: 56 57
-        on right: 55 57
+        on right: 38
+    $@10 (65)
+        on left: 37
+        on right: 38
+    atribuicao (66)
+        on left: 40
+        on right: 29
+    $@11 (67)
+        on left: 39
+        on right: 40
+    retorno (68)
+        on left: 42
+        on right: 30
+    $@12 (69)
+        on left: 41
+        on right: 42
+    expressao (70)
+        on left: 43 44 45 46 47 48 49 50 51 52
+        on right: 32 35 38 40 42 43 44 45 46 47 48 49 50 51 58 64
+    termo (71)
+        on left: 53 54 55 56 57 58 59
+        on right: 52 57
+    chamada (72)
+        on left: 60
+        on right: 59
+    inicio_chamada (73)
+        on left: 62
+        on right: 60
+    $@13 (74)
+        on left: 61
+        on right: 62
+    argumentos (75)
+        on left: 63 64
+        on right: 60 64
 
 
 State 0
 
-    0 $accept: • programa "fim do arquivo"
+    0 $accept: • programa $end
 
-    "programa"  shift, and go to state 1
+    T_PROG  shift, and go to state 1
 
-    programa  go to state 2
+    programa   go to state 2
+    cabecalho  go to state 3
 
 
 State 1
 
-    4 programa: "programa" • "identificador" $@1 variaveis $@2 funcoes "inicio" $@3 lista_comandos "fimprograma"
+    5 cabecalho: T_PROG • T_IDENTIF
 
-    "identificador"  shift, and go to state 3
+    T_IDENTIF  shift, and go to state 4
 
 
 State 2
 
-    0 $accept: programa • "fim do arquivo"
+    0 $accept: programa • $end
 
-    "fim do arquivo"  shift, and go to state 4
+    $end  shift, and go to state 5
 
 
 State 3
 
-    4 programa: "programa" "identificador" • $@1 variaveis $@2 funcoes "inicio" $@3 lista_comandos "fimprograma"
+    4 programa: cabecalho • $@1 variaveis $@2 funcoes T_INICIO $@3 bloco_comandos T_FIM
 
     $default  reduce using rule 1 ($@1)
 
-    $@1  go to state 5
+    $@1  go to state 6
 
 
 State 4
 
-    0 $accept: programa "fim do arquivo" •
+    5 cabecalho: T_PROG T_IDENTIF •
 
-    $default  accept
+    $default  reduce using rule 5 (cabecalho)
 
 
 State 5
 
-    4 programa: "programa" "identificador" $@1 • variaveis $@2 funcoes "inicio" $@3 lista_comandos "fimprograma"
+    0 $accept: programa $end •
 
-    $default  reduce using rule 5 (variaveis)
-
-    variaveis  go to state 6
+    $default  accept
 
 
 State 6
 
-    4 programa: "programa" "identificador" $@1 variaveis • $@2 funcoes "inicio" $@3 lista_comandos "fimprograma"
-    6 variaveis: variaveis • lista_variaveis
+    4 programa: cabecalho $@1 • variaveis $@2 funcoes T_INICIO $@3 bloco_comandos T_FIM
 
-    "logico"   shift, and go to state 7
-    "inteiro"  shift, and go to state 8
+    T_LOGICO   shift, and go to state 7
+    T_INTEIRO  shift, and go to state 8
 
-    $default  reduce using rule 2 ($@2)
+    $default  reduce using rule 6 (variaveis)
 
-    $@2              go to state 9
-    lista_variaveis  go to state 10
-    tipo             go to state 11
+    variaveis  go to state 9
+    tipo       go to state 10
 
 
 State 7
 
-    9 tipo: "logico" •
+    8 tipo: T_LOGICO •
 
-    $default  reduce using rule 9 (tipo)
+    $default  reduce using rule 8 (tipo)
 
 
 State 8
 
-   10 tipo: "inteiro" •
+    9 tipo: T_INTEIRO •
 
-    $default  reduce using rule 10 (tipo)
+    $default  reduce using rule 9 (tipo)
 
 
 State 9
 
-    4 programa: "programa" "identificador" $@1 variaveis $@2 • funcoes "inicio" $@3 lista_comandos "fimprograma"
+    4 programa: cabecalho $@1 variaveis • $@2 funcoes T_INICIO $@3 bloco_comandos T_FIM
 
-    $default  reduce using rule 11 (funcoes)
+    $default  reduce using rule 2 ($@2)
 
-    funcoes  go to state 12
+    $@2  go to state 11
 
 
 State 10
 
-    6 variaveis: variaveis lista_variaveis •
-    8 lista_variaveis: lista_variaveis • "identificador"
+    7 variaveis: tipo • lista_variaveis variaveis
 
-    "identificador"  shift, and go to state 13
+    T_IDENTIF  shift, and go to state 12
 
-    $default  reduce using rule 6 (variaveis)
+    lista_variaveis  go to state 13
+    variavel         go to state 14
 
 
 State 11
 
-    7 lista_variaveis: tipo • "identificador"
+    4 programa: cabecalho $@1 variaveis $@2 • funcoes T_INICIO $@3 bloco_comandos T_FIM
 
-    "identificador"  shift, and go to state 14
+    $default  reduce using rule 13 (funcoes)
+
+    funcoes  go to state 15
 
 
 State 12
 
-    4 programa: "programa" "identificador" $@1 variaveis $@2 funcoes • "inicio" $@3 lista_comandos "fimprograma"
-   12 funcoes: funcoes • funcao
+   12 variavel: T_IDENTIF •
 
-    "inicio"  shift, and go to state 15
-    "fn"      shift, and go to state 16
-
-    funcao            go to state 17
-    cabecalho_funcao  go to state 18
+    $default  reduce using rule 12 (variavel)
 
 
 State 13
 
-    8 lista_variaveis: lista_variaveis "identificador" •
+    7 variaveis: tipo lista_variaveis • variaveis
+   11 lista_variaveis: lista_variaveis • variavel
 
-    $default  reduce using rule 8 (lista_variaveis)
+    T_IDENTIF  shift, and go to state 12
+    T_LOGICO   shift, and go to state 7
+    T_INTEIRO  shift, and go to state 8
+
+    $default  reduce using rule 6 (variaveis)
+
+    variaveis  go to state 16
+    tipo       go to state 10
+    variavel   go to state 17
 
 
 State 14
 
-    7 lista_variaveis: tipo "identificador" •
+   10 lista_variaveis: variavel •
 
-    $default  reduce using rule 7 (lista_variaveis)
+    $default  reduce using rule 10 (lista_variaveis)
 
 
 State 15
 
-    4 programa: "programa" "identificador" $@1 variaveis $@2 funcoes "inicio" • $@3 lista_comandos "fimprograma"
+    4 programa: cabecalho $@1 variaveis $@2 funcoes • T_INICIO $@3 bloco_comandos T_FIM
+   14 funcoes: funcoes • funcao
 
-    $default  reduce using rule 3 ($@3)
+    T_INICIO  shift, and go to state 18
+    T_FUNCAO  shift, and go to state 19
 
-    $@3  go to state 19
+    funcao            go to state 20
+    cabecalho_funcao  go to state 21
 
 
 State 16
 
-   16 cabecalho_funcao: "fn" • tipo "nome de função seguido de '(' sem espaço" $@5 "(" parametros ")"
+    7 variaveis: tipo lista_variaveis variaveis •
 
-    "logico"   shift, and go to state 7
-    "inteiro"  shift, and go to state 8
-
-    tipo  go to state 20
+    $default  reduce using rule 7 (variaveis)
 
 
 State 17
 
-   12 funcoes: funcoes funcao •
+   11 lista_variaveis: lista_variaveis variavel •
 
-    $default  reduce using rule 12 (funcoes)
+    $default  reduce using rule 11 (lista_variaveis)
 
 
 State 18
 
-   14 funcao: cabecalho_funcao • variaveis "inicio" $@4 lista_comandos "fimfn"
+    4 programa: cabecalho $@1 variaveis $@2 funcoes T_INICIO • $@3 bloco_comandos T_FIM
 
-    $default  reduce using rule 5 (variaveis)
+    $default  reduce using rule 3 ($@3)
 
-    variaveis  go to state 21
+    $@3  go to state 22
 
 
 State 19
 
-    4 programa: "programa" "identificador" $@1 variaveis $@2 funcoes "inicio" $@3 • lista_comandos "fimprograma"
+   18 cabecalho_funcao: T_FUNCAO • tipo T_NOME_FUNCAO $@5 T_ABRE parametros T_FECHA
 
-    $default  reduce using rule 19 (lista_comandos)
+    T_LOGICO   shift, and go to state 7
+    T_INTEIRO  shift, and go to state 8
 
-    lista_comandos  go to state 22
+    tipo  go to state 23
 
 
 State 20
 
-   16 cabecalho_funcao: "fn" tipo • "nome de função seguido de '(' sem espaço" $@5 "(" parametros ")"
+   14 funcoes: funcoes funcao •
 
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 23
+    $default  reduce using rule 14 (funcoes)
 
 
 State 21
 
-    6 variaveis: variaveis • lista_variaveis
-   14 funcao: cabecalho_funcao variaveis • "inicio" $@4 lista_comandos "fimfn"
+   16 funcao: cabecalho_funcao • variaveis T_INICIO $@4 bloco_comandos T_FIMFUNCAO
 
-    "inicio"   shift, and go to state 24
-    "logico"   shift, and go to state 7
-    "inteiro"  shift, and go to state 8
+    T_LOGICO   shift, and go to state 7
+    T_INTEIRO  shift, and go to state 8
 
-    lista_variaveis  go to state 10
-    tipo             go to state 11
+    $default  reduce using rule 6 (variaveis)
+
+    variaveis  go to state 24
+    tipo       go to state 10
 
 
 State 22
 
-    4 programa: "programa" "identificador" $@1 variaveis $@2 funcoes "inicio" $@3 lista_comandos • "fimprograma"
-   20 lista_comandos: lista_comandos • comando
+    4 programa: cabecalho $@1 variaveis $@2 funcoes T_INICIO $@3 • bloco_comandos T_FIM
 
-    "fimprograma"    shift, and go to state 25
-    "identificador"  shift, and go to state 26
-    "leia"           shift, and go to state 27
-    "escreva"        shift, and go to state 28
-    "enquanto"       shift, and go to state 29
-    "se"             shift, and go to state 30
-    "retorne"        shift, and go to state 31
+    $default  reduce using rule 21 ($@6)
 
-    comando     go to state 32
-    leitura     go to state 33
-    escrita     go to state 34
-    repeticao   go to state 35
-    selecao     go to state 36
-    atribuicao  go to state 37
-    retorno     go to state 38
+    bloco_comandos  go to state 25
+    $@6             go to state 26
 
 
 State 23
 
-   16 cabecalho_funcao: "fn" tipo "nome de função seguido de '(' sem espaço" • $@5 "(" parametros ")"
+   18 cabecalho_funcao: T_FUNCAO tipo • T_NOME_FUNCAO $@5 T_ABRE parametros T_FECHA
 
-    $default  reduce using rule 15 ($@5)
-
-    $@5  go to state 39
+    T_NOME_FUNCAO  shift, and go to state 27
 
 
 State 24
 
-   14 funcao: cabecalho_funcao variaveis "inicio" • $@4 lista_comandos "fimfn"
+   16 funcao: cabecalho_funcao variaveis • T_INICIO $@4 bloco_comandos T_FIMFUNCAO
 
-    $default  reduce using rule 13 ($@4)
-
-    $@4  go to state 40
+    T_INICIO  shift, and go to state 28
 
 
 State 25
 
-    4 programa: "programa" "identificador" $@1 variaveis $@2 funcoes "inicio" $@3 lista_comandos "fimprograma" •
+    4 programa: cabecalho $@1 variaveis $@2 funcoes T_INICIO $@3 bloco_comandos • T_FIM
 
-    $default  reduce using rule 4 (programa)
+    T_FIM  shift, and go to state 29
 
 
 State 26
 
-   35 atribuicao: "identificador" • "<-" expressao
+   22 bloco_comandos: $@6 • lista_comandos
 
-    "<-"  shift, and go to state 41
+    T_IDENTIF  shift, and go to state 30
+    T_LEIA     shift, and go to state 31
+    T_ESCREVA  shift, and go to state 32
+    T_ENQTO    shift, and go to state 33
+    T_SE       shift, and go to state 34
+    T_RETORNE  shift, and go to state 35
+
+    $default  reduce using rule 23 (lista_comandos)
+
+    lista_comandos  go to state 36
+    comando         go to state 37
+    leitura         go to state 38
+    escrita         go to state 39
+    repeticao       go to state 40
+    selecao         go to state 41
+    atribuicao      go to state 42
+    retorno         go to state 43
 
 
 State 27
 
-   27 leitura: "leia" • "identificador"
+   18 cabecalho_funcao: T_FUNCAO tipo T_NOME_FUNCAO • $@5 T_ABRE parametros T_FECHA
 
-    "identificador"  shift, and go to state 42
+    $default  reduce using rule 17 ($@5)
+
+    $@5  go to state 44
 
 
 State 28
 
-   28 escrita: "escreva" • expressao
+   16 funcao: cabecalho_funcao variaveis T_INICIO • $@4 bloco_comandos T_FIMFUNCAO
 
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
+    $default  reduce using rule 15 ($@4)
 
-    expressao   go to state 50
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
+    $@4  go to state 45
 
 
 State 29
 
-   31 repeticao: "enquanto" • @6 expressao "faca" @7 lista_comandos "fimenquanto"
+    4 programa: cabecalho $@1 variaveis $@2 funcoes T_INICIO $@3 bloco_comandos T_FIM •
 
-    $default  reduce using rule 29 (@6)
-
-    @6  go to state 54
+    $default  reduce using rule 4 (programa)
 
 
 State 30
 
-   34 selecao: "se" • expressao "entao" @8 lista_comandos "senao" @9 lista_comandos "fimse"
+   40 atribuicao: T_IDENTIF • $@11 T_ATRIB expressao
 
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
+    $default  reduce using rule 39 ($@11)
 
-    expressao   go to state 55
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
+    $@11  go to state 46
 
 
 State 31
 
-   37 retorno: "retorne" • $@10 expressao
+   31 leitura: T_LEIA • T_IDENTIF
 
-    $default  reduce using rule 36 ($@10)
-
-    $@10  go to state 56
+    T_IDENTIF  shift, and go to state 47
 
 
 State 32
 
-   20 lista_comandos: lista_comandos comando •
+   32 escrita: T_ESCREVA • expressao
 
-    $default  reduce using rule 20 (lista_comandos)
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 55
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
 
 
 State 33
 
-   21 comando: leitura •
+   35 repeticao: T_ENQTO • $@7 expressao T_FACA $@8 bloco_comandos T_FIMENQTO
 
-    $default  reduce using rule 21 (comando)
+    $default  reduce using rule 33 ($@7)
+
+    $@7  go to state 59
 
 
 State 34
 
-   22 comando: escrita •
+   38 selecao: T_SE • expressao T_ENTAO $@9 bloco_comandos T_SENAO $@10 bloco_comandos T_FIMSE
 
-    $default  reduce using rule 22 (comando)
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 60
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
 
 
 State 35
 
-   23 comando: repeticao •
+   42 retorno: T_RETORNE • $@12 expressao
 
-    $default  reduce using rule 23 (comando)
+    $default  reduce using rule 41 ($@12)
+
+    $@12  go to state 61
 
 
 State 36
 
-   24 comando: selecao •
+   22 bloco_comandos: $@6 lista_comandos •
 
-    $default  reduce using rule 24 (comando)
+    $default  reduce using rule 22 (bloco_comandos)
 
 
 State 37
 
-   25 comando: atribuicao •
+   24 lista_comandos: comando • lista_comandos
 
-    $default  reduce using rule 25 (comando)
+    T_IDENTIF  shift, and go to state 30
+    T_LEIA     shift, and go to state 31
+    T_ESCREVA  shift, and go to state 32
+    T_ENQTO    shift, and go to state 33
+    T_SE       shift, and go to state 34
+    T_RETORNE  shift, and go to state 35
+
+    $default  reduce using rule 23 (lista_comandos)
+
+    lista_comandos  go to state 62
+    comando         go to state 37
+    leitura         go to state 38
+    escrita         go to state 39
+    repeticao       go to state 40
+    selecao         go to state 41
+    atribuicao      go to state 42
+    retorno         go to state 43
 
 
 State 38
 
-   26 comando: retorno •
+   25 comando: leitura •
 
-    $default  reduce using rule 26 (comando)
+    $default  reduce using rule 25 (comando)
 
 
 State 39
 
-   16 cabecalho_funcao: "fn" tipo "nome de função seguido de '(' sem espaço" $@5 • "(" parametros ")"
+   26 comando: escrita •
 
-    "("  shift, and go to state 57
+    $default  reduce using rule 26 (comando)
 
 
 State 40
 
-   14 funcao: cabecalho_funcao variaveis "inicio" $@4 • lista_comandos "fimfn"
+   27 comando: repeticao •
 
-    $default  reduce using rule 19 (lista_comandos)
-
-    lista_comandos  go to state 58
+    $default  reduce using rule 27 (comando)
 
 
 State 41
 
-   35 atribuicao: "identificador" "<-" • expressao
+   28 comando: selecao •
 
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 59
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
+    $default  reduce using rule 28 (comando)
 
 
 State 42
 
-   27 leitura: "leia" "identificador" •
+   29 comando: atribuicao •
 
-    $default  reduce using rule 27 (leitura)
+    $default  reduce using rule 29 (comando)
 
 
 State 43
 
-   48 termo: "identificador" •
+   30 comando: retorno •
 
-    $default  reduce using rule 48 (termo)
+    $default  reduce using rule 30 (comando)
 
 
 State 44
 
-   56 argumentos: "nome de função seguido de '(' sem espaço" • "("
+   18 cabecalho_funcao: T_FUNCAO tipo T_NOME_FUNCAO $@5 • T_ABRE parametros T_FECHA
 
-    "("  shift, and go to state 60
+    T_ABRE  shift, and go to state 63
 
 
 State 45
 
-   50 termo: "V" •
+   16 funcao: cabecalho_funcao variaveis T_INICIO $@4 • bloco_comandos T_FIMFUNCAO
 
-    $default  reduce using rule 50 (termo)
+    $default  reduce using rule 21 ($@6)
+
+    bloco_comandos  go to state 64
+    $@6             go to state 26
 
 
 State 46
 
-   51 termo: "F" •
+   40 atribuicao: T_IDENTIF $@11 • T_ATRIB expressao
 
-    $default  reduce using rule 51 (termo)
+    T_ATRIB  shift, and go to state 65
 
 
 State 47
 
-   49 termo: "número" •
+   31 leitura: T_LEIA T_IDENTIF •
 
-    $default  reduce using rule 49 (termo)
+    $default  reduce using rule 31 (leitura)
 
 
 State 48
 
-   52 termo: "NAO" • termo
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    termo       go to state 61
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 49
-
-   53 termo: "(" • expressao ")"
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 62
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 50
-
-   28 escrita: "escreva" expressao •
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
-
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-    "+"    shift, and go to state 65
-    "-"    shift, and go to state 66
-    ">"    shift, and go to state 67
-    "<"    shift, and go to state 68
-    "="    shift, and go to state 69
-    "E"    shift, and go to state 70
-    "OU"   shift, and go to state 71
-
-    $default  reduce using rule 28 (escrita)
-
-
-State 51
-
-   47 expressao: termo •
-
-    $default  reduce using rule 47 (expressao)
-
-
-State 52
-
-   54 termo: chamada •
-
-    $default  reduce using rule 54 (termo)
-
-
-State 53
-
-   55 chamada: argumentos • ")"
-   57 argumentos: argumentos • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-    ")"                                         shift, and go to state 72
-
-    expressao   go to state 73
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 54
-
-   31 repeticao: "enquanto" @6 • expressao "faca" @7 lista_comandos "fimenquanto"
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 74
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 55
-
-   34 selecao: "se" expressao • "entao" @8 lista_comandos "senao" @9 lista_comandos "fimse"
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
-
-    "entao"  shift, and go to state 75
-    "*"      shift, and go to state 63
-    "div"    shift, and go to state 64
-    "+"      shift, and go to state 65
-    "-"      shift, and go to state 66
-    ">"      shift, and go to state 67
-    "<"      shift, and go to state 68
-    "="      shift, and go to state 69
-    "E"      shift, and go to state 70
-    "OU"     shift, and go to state 71
-
-
-State 56
-
-   37 retorno: "retorne" $@10 • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 76
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 57
-
-   16 cabecalho_funcao: "fn" tipo "nome de função seguido de '(' sem espaço" $@5 "(" • parametros ")"
-
-    $default  reduce using rule 17 (parametros)
-
-    parametros  go to state 77
-
-
-State 58
-
-   14 funcao: cabecalho_funcao variaveis "inicio" $@4 lista_comandos • "fimfn"
-   20 lista_comandos: lista_comandos • comando
-
-    "identificador"  shift, and go to state 26
-    "leia"           shift, and go to state 27
-    "escreva"        shift, and go to state 28
-    "enquanto"       shift, and go to state 29
-    "se"             shift, and go to state 30
-    "fimfn"          shift, and go to state 78
-    "retorne"        shift, and go to state 31
-
-    comando     go to state 32
-    leitura     go to state 33
-    escrita     go to state 34
-    repeticao   go to state 35
-    selecao     go to state 36
-    atribuicao  go to state 37
-    retorno     go to state 38
-
-
-State 59
-
-   35 atribuicao: "identificador" "<-" expressao •
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
-
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-    "+"    shift, and go to state 65
-    "-"    shift, and go to state 66
-    ">"    shift, and go to state 67
-    "<"    shift, and go to state 68
-    "="    shift, and go to state 69
-    "E"    shift, and go to state 70
-    "OU"   shift, and go to state 71
-
-    $default  reduce using rule 35 (atribuicao)
-
-
-State 60
-
-   56 argumentos: "nome de função seguido de '(' sem espaço" "(" •
-
-    $default  reduce using rule 56 (argumentos)
-
-
-State 61
-
-   52 termo: "NAO" termo •
-
-    $default  reduce using rule 52 (termo)
-
-
-State 62
-
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
-   53 termo: "(" expressao • ")"
-
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-    "+"    shift, and go to state 65
-    "-"    shift, and go to state 66
-    ">"    shift, and go to state 67
-    "<"    shift, and go to state 68
-    "="    shift, and go to state 69
-    "E"    shift, and go to state 70
-    "OU"   shift, and go to state 71
-    ")"    shift, and go to state 79
-
-
-State 63
-
-   38 expressao: expressao "*" • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 80
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 64
-
-   39 expressao: expressao "div" • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 81
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 65
-
-   40 expressao: expressao "+" • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 82
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 66
-
-   41 expressao: expressao "-" • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 83
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 67
-
-   42 expressao: expressao ">" • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 84
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 68
-
-   43 expressao: expressao "<" • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 85
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 69
-
-   44 expressao: expressao "=" • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 86
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 70
-
-   45 expressao: expressao "E" • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 87
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 71
-
-   46 expressao: expressao "OU" • expressao
-
-    "identificador"                             shift, and go to state 43
-    "nome de função seguido de '(' sem espaço"  shift, and go to state 44
-    "V"                                         shift, and go to state 45
-    "F"                                         shift, and go to state 46
-    "número"                                    shift, and go to state 47
-    "NAO"                                       shift, and go to state 48
-    "("                                         shift, and go to state 49
-
-    expressao   go to state 88
-    termo       go to state 51
-    chamada     go to state 52
-    argumentos  go to state 53
-
-
-State 72
-
-   55 chamada: argumentos ")" •
-
-    $default  reduce using rule 55 (chamada)
-
-
-State 73
-
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
-   57 argumentos: argumentos expressao •
-
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-    "+"    shift, and go to state 65
-    "-"    shift, and go to state 66
-    ">"    shift, and go to state 67
-    "<"    shift, and go to state 68
-    "="    shift, and go to state 69
-    "E"    shift, and go to state 70
-    "OU"   shift, and go to state 71
-
-    $default  reduce using rule 57 (argumentos)
-
-
-State 74
-
-   31 repeticao: "enquanto" @6 expressao • "faca" @7 lista_comandos "fimenquanto"
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
-
-    "faca"  shift, and go to state 89
-    "*"     shift, and go to state 63
-    "div"   shift, and go to state 64
-    "+"     shift, and go to state 65
-    "-"     shift, and go to state 66
-    ">"     shift, and go to state 67
-    "<"     shift, and go to state 68
-    "="     shift, and go to state 69
-    "E"     shift, and go to state 70
-    "OU"    shift, and go to state 71
-
-
-State 75
-
-   34 selecao: "se" expressao "entao" • @8 lista_comandos "senao" @9 lista_comandos "fimse"
-
-    $default  reduce using rule 32 (@8)
-
-    @8  go to state 90
-
-
-State 76
-
-   37 retorno: "retorne" $@10 expressao •
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
-
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-    "+"    shift, and go to state 65
-    "-"    shift, and go to state 66
-    ">"    shift, and go to state 67
-    "<"    shift, and go to state 68
-    "="    shift, and go to state 69
-    "E"    shift, and go to state 70
-    "OU"   shift, and go to state 71
-
-    $default  reduce using rule 37 (retorno)
-
-
-State 77
-
-   16 cabecalho_funcao: "fn" tipo "nome de função seguido de '(' sem espaço" $@5 "(" parametros • ")"
-   18 parametros: parametros • tipo "identificador"
-
-    ")"        shift, and go to state 91
-    "logico"   shift, and go to state 7
-    "inteiro"  shift, and go to state 8
-
-    tipo  go to state 92
-
-
-State 78
-
-   14 funcao: cabecalho_funcao variaveis "inicio" $@4 lista_comandos "fimfn" •
-
-    $default  reduce using rule 14 (funcao)
-
-
-State 79
-
-   53 termo: "(" expressao ")" •
+   53 termo: T_IDENTIF •
 
     $default  reduce using rule 53 (termo)
 
 
+State 49
+
+   62 inicio_chamada: T_NOME_FUNCAO • $@13 T_ABRE
+
+    $default  reduce using rule 61 ($@13)
+
+    $@13  go to state 66
+
+
+State 50
+
+   54 termo: T_NUMERO •
+
+    $default  reduce using rule 54 (termo)
+
+
+State 51
+
+   55 termo: T_V •
+
+    $default  reduce using rule 55 (termo)
+
+
+State 52
+
+   56 termo: T_F •
+
+    $default  reduce using rule 56 (termo)
+
+
+State 53
+
+   57 termo: T_NAO • termo
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    termo           go to state 67
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 54
+
+   58 termo: T_ABRE • expressao T_FECHA
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 68
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 55
+
+   32 escrita: T_ESCREVA expressao •
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
+
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+    T_MAIOR  shift, and go to state 73
+    T_MENOR  shift, and go to state 74
+    T_IGUAL  shift, and go to state 75
+    T_E      shift, and go to state 76
+    T_OU     shift, and go to state 77
+
+    $default  reduce using rule 32 (escrita)
+
+
+State 56
+
+   52 expressao: termo •
+
+    $default  reduce using rule 52 (expressao)
+
+
+State 57
+
+   59 termo: chamada •
+
+    $default  reduce using rule 59 (termo)
+
+
+State 58
+
+   60 chamada: inicio_chamada • argumentos T_FECHA
+
+    $default  reduce using rule 63 (argumentos)
+
+    argumentos  go to state 78
+
+
+State 59
+
+   35 repeticao: T_ENQTO $@7 • expressao T_FACA $@8 bloco_comandos T_FIMENQTO
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 79
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 60
+
+   38 selecao: T_SE expressao • T_ENTAO $@9 bloco_comandos T_SENAO $@10 bloco_comandos T_FIMSE
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
+
+    T_ENTAO  shift, and go to state 80
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+    T_MAIOR  shift, and go to state 73
+    T_MENOR  shift, and go to state 74
+    T_IGUAL  shift, and go to state 75
+    T_E      shift, and go to state 76
+    T_OU     shift, and go to state 77
+
+
+State 61
+
+   42 retorno: T_RETORNE $@12 • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 81
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 62
+
+   24 lista_comandos: comando lista_comandos •
+
+    $default  reduce using rule 24 (lista_comandos)
+
+
+State 63
+
+   18 cabecalho_funcao: T_FUNCAO tipo T_NOME_FUNCAO $@5 T_ABRE • parametros T_FECHA
+
+    $default  reduce using rule 19 (parametros)
+
+    parametros  go to state 82
+
+
+State 64
+
+   16 funcao: cabecalho_funcao variaveis T_INICIO $@4 bloco_comandos • T_FIMFUNCAO
+
+    T_FIMFUNCAO  shift, and go to state 83
+
+
+State 65
+
+   40 atribuicao: T_IDENTIF $@11 T_ATRIB • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 84
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 66
+
+   62 inicio_chamada: T_NOME_FUNCAO $@13 • T_ABRE
+
+    T_ABRE  shift, and go to state 85
+
+
+State 67
+
+   57 termo: T_NAO termo •
+
+    $default  reduce using rule 57 (termo)
+
+
+State 68
+
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
+   58 termo: T_ABRE expressao • T_FECHA
+
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+    T_MAIOR  shift, and go to state 73
+    T_MENOR  shift, and go to state 74
+    T_IGUAL  shift, and go to state 75
+    T_E      shift, and go to state 76
+    T_OU     shift, and go to state 77
+    T_FECHA  shift, and go to state 86
+
+
+State 69
+
+   43 expressao: expressao T_VEZES • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 87
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 70
+
+   44 expressao: expressao T_DIV • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 88
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 71
+
+   45 expressao: expressao T_MAIS • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 89
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 72
+
+   46 expressao: expressao T_MENOS • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 90
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 73
+
+   47 expressao: expressao T_MAIOR • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 91
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 74
+
+   48 expressao: expressao T_MENOR • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 92
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 75
+
+   49 expressao: expressao T_IGUAL • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 93
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 76
+
+   50 expressao: expressao T_E • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 94
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 77
+
+   51 expressao: expressao T_OU • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+
+    expressao       go to state 95
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 78
+
+   60 chamada: inicio_chamada argumentos • T_FECHA
+   64 argumentos: argumentos • expressao
+
+    T_IDENTIF      shift, and go to state 48
+    T_NOME_FUNCAO  shift, and go to state 49
+    T_NUMERO       shift, and go to state 50
+    T_V            shift, and go to state 51
+    T_F            shift, and go to state 52
+    T_NAO          shift, and go to state 53
+    T_ABRE         shift, and go to state 54
+    T_FECHA        shift, and go to state 96
+
+    expressao       go to state 97
+    termo           go to state 56
+    chamada         go to state 57
+    inicio_chamada  go to state 58
+
+
+State 79
+
+   35 repeticao: T_ENQTO $@7 expressao • T_FACA $@8 bloco_comandos T_FIMENQTO
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
+
+    T_FACA   shift, and go to state 98
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+    T_MAIOR  shift, and go to state 73
+    T_MENOR  shift, and go to state 74
+    T_IGUAL  shift, and go to state 75
+    T_E      shift, and go to state 76
+    T_OU     shift, and go to state 77
+
+
 State 80
 
-   38 expressao: expressao • "*" expressao
-   38          | expressao "*" expressao •
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
+   38 selecao: T_SE expressao T_ENTAO • $@9 bloco_comandos T_SENAO $@10 bloco_comandos T_FIMSE
 
-    $default  reduce using rule 38 (expressao)
+    $default  reduce using rule 36 ($@9)
+
+    $@9  go to state 99
 
 
 State 81
 
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   39          | expressao "div" expressao •
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
+   42 retorno: T_RETORNE $@12 expressao •
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
 
-    $default  reduce using rule 39 (expressao)
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+    T_MAIOR  shift, and go to state 73
+    T_MENOR  shift, and go to state 74
+    T_IGUAL  shift, and go to state 75
+    T_E      shift, and go to state 76
+    T_OU     shift, and go to state 77
+
+    $default  reduce using rule 42 (retorno)
 
 
 State 82
 
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   40          | expressao "+" expressao •
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
+   18 cabecalho_funcao: T_FUNCAO tipo T_NOME_FUNCAO $@5 T_ABRE parametros • T_FECHA
+   20 parametros: parametros • tipo T_IDENTIF
 
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
+    T_FECHA    shift, and go to state 100
+    T_LOGICO   shift, and go to state 7
+    T_INTEIRO  shift, and go to state 8
 
-    $default  reduce using rule 40 (expressao)
+    tipo  go to state 101
 
 
 State 83
 
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   41          | expressao "-" expressao •
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
+   16 funcao: cabecalho_funcao variaveis T_INICIO $@4 bloco_comandos T_FIMFUNCAO •
 
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-
-    $default  reduce using rule 41 (expressao)
+    $default  reduce using rule 16 (funcao)
 
 
 State 84
 
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   42          | expressao ">" expressao •
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
+   40 atribuicao: T_IDENTIF $@11 T_ATRIB expressao •
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
 
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-    "+"    shift, and go to state 65
-    "-"    shift, and go to state 66
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+    T_MAIOR  shift, and go to state 73
+    T_MENOR  shift, and go to state 74
+    T_IGUAL  shift, and go to state 75
+    T_E      shift, and go to state 76
+    T_OU     shift, and go to state 77
 
-    $default  reduce using rule 42 (expressao)
+    $default  reduce using rule 40 (atribuicao)
 
 
 State 85
 
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   43          | expressao "<" expressao •
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
+   62 inicio_chamada: T_NOME_FUNCAO $@13 T_ABRE •
 
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-    "+"    shift, and go to state 65
-    "-"    shift, and go to state 66
-
-    $default  reduce using rule 43 (expressao)
+    $default  reduce using rule 62 (inicio_chamada)
 
 
 State 86
 
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   44          | expressao "=" expressao •
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
+   58 termo: T_ABRE expressao T_FECHA •
 
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-    "+"    shift, and go to state 65
-    "-"    shift, and go to state 66
-    ">"    shift, and go to state 67
-    "<"    shift, and go to state 68
-
-    $default  reduce using rule 44 (expressao)
+    $default  reduce using rule 58 (termo)
 
 
 State 87
 
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   45          | expressao "E" expressao •
-   46          | expressao • "OU" expressao
+   43 expressao: expressao • T_VEZES expressao
+   43          | expressao T_VEZES expressao •
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
 
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-    "+"    shift, and go to state 65
-    "-"    shift, and go to state 66
-    ">"    shift, and go to state 67
-    "<"    shift, and go to state 68
-    "="    shift, and go to state 69
-
-    $default  reduce using rule 45 (expressao)
+    $default  reduce using rule 43 (expressao)
 
 
 State 88
 
-   38 expressao: expressao • "*" expressao
-   39          | expressao • "div" expressao
-   40          | expressao • "+" expressao
-   41          | expressao • "-" expressao
-   42          | expressao • ">" expressao
-   43          | expressao • "<" expressao
-   44          | expressao • "=" expressao
-   45          | expressao • "E" expressao
-   46          | expressao • "OU" expressao
-   46          | expressao "OU" expressao •
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   44          | expressao T_DIV expressao •
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
 
-    "*"    shift, and go to state 63
-    "div"  shift, and go to state 64
-    "+"    shift, and go to state 65
-    "-"    shift, and go to state 66
-    ">"    shift, and go to state 67
-    "<"    shift, and go to state 68
-    "="    shift, and go to state 69
-
-    $default  reduce using rule 46 (expressao)
+    $default  reduce using rule 44 (expressao)
 
 
 State 89
 
-   31 repeticao: "enquanto" @6 expressao "faca" • @7 lista_comandos "fimenquanto"
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   45          | expressao T_MAIS expressao •
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
 
-    $default  reduce using rule 30 (@7)
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
 
-    @7  go to state 93
+    $default  reduce using rule 45 (expressao)
 
 
 State 90
 
-   34 selecao: "se" expressao "entao" @8 • lista_comandos "senao" @9 lista_comandos "fimse"
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   46          | expressao T_MENOS expressao •
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
 
-    $default  reduce using rule 19 (lista_comandos)
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
 
-    lista_comandos  go to state 94
+    $default  reduce using rule 46 (expressao)
 
 
 State 91
 
-   16 cabecalho_funcao: "fn" tipo "nome de função seguido de '(' sem espaço" $@5 "(" parametros ")" •
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   47          | expressao T_MAIOR expressao •
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
 
-    $default  reduce using rule 16 (cabecalho_funcao)
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+
+    $default  reduce using rule 47 (expressao)
 
 
 State 92
 
-   18 parametros: parametros tipo • "identificador"
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   48          | expressao T_MENOR expressao •
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
 
-    "identificador"  shift, and go to state 95
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+
+    $default  reduce using rule 48 (expressao)
 
 
 State 93
 
-   31 repeticao: "enquanto" @6 expressao "faca" @7 • lista_comandos "fimenquanto"
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   49          | expressao T_IGUAL expressao •
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
 
-    $default  reduce using rule 19 (lista_comandos)
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+    T_MAIOR  shift, and go to state 73
+    T_MENOR  shift, and go to state 74
 
-    lista_comandos  go to state 96
+    $default  reduce using rule 49 (expressao)
 
 
 State 94
 
-   20 lista_comandos: lista_comandos • comando
-   34 selecao: "se" expressao "entao" @8 lista_comandos • "senao" @9 lista_comandos "fimse"
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   50          | expressao T_E expressao •
+   51          | expressao • T_OU expressao
 
-    "identificador"  shift, and go to state 26
-    "leia"           shift, and go to state 27
-    "escreva"        shift, and go to state 28
-    "enquanto"       shift, and go to state 29
-    "se"             shift, and go to state 30
-    "senao"          shift, and go to state 97
-    "retorne"        shift, and go to state 31
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+    T_MAIOR  shift, and go to state 73
+    T_MENOR  shift, and go to state 74
+    T_IGUAL  shift, and go to state 75
 
-    comando     go to state 32
-    leitura     go to state 33
-    escrita     go to state 34
-    repeticao   go to state 35
-    selecao     go to state 36
-    atribuicao  go to state 37
-    retorno     go to state 38
+    $default  reduce using rule 50 (expressao)
 
 
 State 95
 
-   18 parametros: parametros tipo "identificador" •
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
+   51          | expressao T_OU expressao •
 
-    $default  reduce using rule 18 (parametros)
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+    T_MAIOR  shift, and go to state 73
+    T_MENOR  shift, and go to state 74
+    T_IGUAL  shift, and go to state 75
+
+    $default  reduce using rule 51 (expressao)
 
 
 State 96
 
-   20 lista_comandos: lista_comandos • comando
-   31 repeticao: "enquanto" @6 expressao "faca" @7 lista_comandos • "fimenquanto"
+   60 chamada: inicio_chamada argumentos T_FECHA •
 
-    "identificador"  shift, and go to state 26
-    "leia"           shift, and go to state 27
-    "escreva"        shift, and go to state 28
-    "enquanto"       shift, and go to state 29
-    "fimenquanto"    shift, and go to state 98
-    "se"             shift, and go to state 30
-    "retorne"        shift, and go to state 31
-
-    comando     go to state 32
-    leitura     go to state 33
-    escrita     go to state 34
-    repeticao   go to state 35
-    selecao     go to state 36
-    atribuicao  go to state 37
-    retorno     go to state 38
+    $default  reduce using rule 60 (chamada)
 
 
 State 97
 
-   34 selecao: "se" expressao "entao" @8 lista_comandos "senao" • @9 lista_comandos "fimse"
+   43 expressao: expressao • T_VEZES expressao
+   44          | expressao • T_DIV expressao
+   45          | expressao • T_MAIS expressao
+   46          | expressao • T_MENOS expressao
+   47          | expressao • T_MAIOR expressao
+   48          | expressao • T_MENOR expressao
+   49          | expressao • T_IGUAL expressao
+   50          | expressao • T_E expressao
+   51          | expressao • T_OU expressao
+   64 argumentos: argumentos expressao •
 
-    $default  reduce using rule 33 (@9)
+    T_VEZES  shift, and go to state 69
+    T_DIV    shift, and go to state 70
+    T_MAIS   shift, and go to state 71
+    T_MENOS  shift, and go to state 72
+    T_MAIOR  shift, and go to state 73
+    T_MENOR  shift, and go to state 74
+    T_IGUAL  shift, and go to state 75
+    T_E      shift, and go to state 76
+    T_OU     shift, and go to state 77
 
-    @9  go to state 99
+    $default  reduce using rule 64 (argumentos)
 
 
 State 98
 
-   31 repeticao: "enquanto" @6 expressao "faca" @7 lista_comandos "fimenquanto" •
+   35 repeticao: T_ENQTO $@7 expressao T_FACA • $@8 bloco_comandos T_FIMENQTO
 
-    $default  reduce using rule 31 (repeticao)
+    $default  reduce using rule 34 ($@8)
+
+    $@8  go to state 102
 
 
 State 99
 
-   34 selecao: "se" expressao "entao" @8 lista_comandos "senao" @9 • lista_comandos "fimse"
+   38 selecao: T_SE expressao T_ENTAO $@9 • bloco_comandos T_SENAO $@10 bloco_comandos T_FIMSE
 
-    $default  reduce using rule 19 (lista_comandos)
+    $default  reduce using rule 21 ($@6)
 
-    lista_comandos  go to state 100
+    bloco_comandos  go to state 103
+    $@6             go to state 26
 
 
 State 100
 
-   20 lista_comandos: lista_comandos • comando
-   34 selecao: "se" expressao "entao" @8 lista_comandos "senao" @9 lista_comandos • "fimse"
+   18 cabecalho_funcao: T_FUNCAO tipo T_NOME_FUNCAO $@5 T_ABRE parametros T_FECHA •
 
-    "identificador"  shift, and go to state 26
-    "leia"           shift, and go to state 27
-    "escreva"        shift, and go to state 28
-    "enquanto"       shift, and go to state 29
-    "se"             shift, and go to state 30
-    "fimse"          shift, and go to state 101
-    "retorne"        shift, and go to state 31
-
-    comando     go to state 32
-    leitura     go to state 33
-    escrita     go to state 34
-    repeticao   go to state 35
-    selecao     go to state 36
-    atribuicao  go to state 37
-    retorno     go to state 38
+    $default  reduce using rule 18 (cabecalho_funcao)
 
 
 State 101
 
-   34 selecao: "se" expressao "entao" @8 lista_comandos "senao" @9 lista_comandos "fimse" •
+   20 parametros: parametros tipo • T_IDENTIF
 
-    $default  reduce using rule 34 (selecao)
+    T_IDENTIF  shift, and go to state 104
+
+
+State 102
+
+   35 repeticao: T_ENQTO $@7 expressao T_FACA $@8 • bloco_comandos T_FIMENQTO
+
+    $default  reduce using rule 21 ($@6)
+
+    bloco_comandos  go to state 105
+    $@6             go to state 26
+
+
+State 103
+
+   38 selecao: T_SE expressao T_ENTAO $@9 bloco_comandos • T_SENAO $@10 bloco_comandos T_FIMSE
+
+    T_SENAO  shift, and go to state 106
+
+
+State 104
+
+   20 parametros: parametros tipo T_IDENTIF •
+
+    $default  reduce using rule 20 (parametros)
+
+
+State 105
+
+   35 repeticao: T_ENQTO $@7 expressao T_FACA $@8 bloco_comandos • T_FIMENQTO
+
+    T_FIMENQTO  shift, and go to state 107
+
+
+State 106
+
+   38 selecao: T_SE expressao T_ENTAO $@9 bloco_comandos T_SENAO • $@10 bloco_comandos T_FIMSE
+
+    $default  reduce using rule 37 ($@10)
+
+    $@10  go to state 108
+
+
+State 107
+
+   35 repeticao: T_ENQTO $@7 expressao T_FACA $@8 bloco_comandos T_FIMENQTO •
+
+    $default  reduce using rule 35 (repeticao)
+
+
+State 108
+
+   38 selecao: T_SE expressao T_ENTAO $@9 bloco_comandos T_SENAO $@10 • bloco_comandos T_FIMSE
+
+    $default  reduce using rule 21 ($@6)
+
+    bloco_comandos  go to state 109
+    $@6             go to state 26
+
+
+State 109
+
+   38 selecao: T_SE expressao T_ENTAO $@9 bloco_comandos T_SENAO $@10 bloco_comandos • T_FIMSE
+
+    T_FIMSE  shift, and go to state 110
+
+
+State 110
+
+   38 selecao: T_SE expressao T_ENTAO $@9 bloco_comandos T_SENAO $@10 bloco_comandos T_FIMSE •
+
+    $default  reduce using rule 38 (selecao)

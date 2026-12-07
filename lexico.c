@@ -323,9 +323,6 @@ void yyfree ( void *  );
 #define YY_AT_BOL() (YY_CURRENT_BUFFER_LVALUE->yy_at_bol)
 
 /* Begin user sect3 */
-
-#define yywrap() (/*CONSTCOND*/1)
-#define YY_SKIP_YYWRAP
 typedef flex_uint8_t YY_CHAR;
 
 FILE *yyin = NULL, *yyout = NULL;
@@ -355,8 +352,8 @@ static void yynoreturn yy_fatal_error ( const char* msg  );
 	(yy_hold_char) = *yy_cp; \
 	*yy_cp = '\0'; \
 	(yy_c_buf_p) = yy_cp;
-#define YY_NUM_RULES 15
-#define YY_END_OF_BUFFER 16
+#define YY_NUM_RULES 39
+#define YY_END_OF_BUFFER 40
 /* This struct is not used in this scanner,
    but its presence is necessary. */
 struct yy_trans_info
@@ -364,11 +361,23 @@ struct yy_trans_info
 	flex_int32_t yy_verify;
 	flex_int32_t yy_nxt;
 	};
-static const flex_int16_t yy_accept[23] =
+static const flex_int16_t yy_accept[141] =
     {   0,
-        0,    0,   16,   14,   12,   13,    8,    9,    3,    1,
-        2,   11,    5,    6,    4,   10,   12,   11,    7,   10,
-       10,    0
+        0,    0,   40,   38,   36,   37,   31,   32,   25,   23,
+       24,   35,   28,   29,   27,   34,   20,   19,   34,   34,
+       18,   34,   34,   34,   34,   34,   34,   34,   34,   36,
+       35,   30,   33,   34,   20,   19,   34,   21,   18,   34,
+       34,   34,   34,   34,   15,   34,   34,   34,   34,   34,
+        6,   22,   21,   26,   34,   34,   34,   34,   34,   15,
+       34,   34,   34,   34,   34,   34,    6,   34,   22,   26,
+       34,   34,   34,   11,   34,   34,   34,   34,   34,   34,
+        4,   34,   34,   34,   34,   34,    7,   34,   11,   34,
+       16,   34,    9,   34,   34,    4,   34,   34,   34,    8,
+
+       34,    7,   34,   34,   16,   34,    9,    2,   34,   14,
+       34,   34,    8,   34,    5,   34,   34,    2,   13,   14,
+       34,   17,   10,    5,   34,   34,   13,    1,   17,   10,
+       34,   34,    1,   34,   34,   12,    3,   12,    3,    0
     } ;
 
 static const YY_CHAR yy_ec[256] =
@@ -379,14 +388,14 @@ static const YY_CHAR yy_ec[256] =
         1,    2,    1,    1,    1,    1,    1,    1,    1,    4,
         5,    6,    7,    1,    8,    1,    1,    9,    9,    9,
         9,    9,    9,    9,    9,    9,    9,    1,    1,   10,
-       11,   12,    1,    1,   13,   13,   13,   13,   13,   13,
-       13,   13,   13,   13,   13,   13,   13,   13,   13,   13,
-       13,   13,   13,   13,   13,   13,   13,   13,   13,   13,
-        1,    1,    1,    1,    1,    1,   13,   13,   13,   13,
+       11,   12,    1,    1,   13,   14,   14,   14,   15,   16,
+       14,   14,   14,   14,   14,   14,   14,   17,   18,   14,
+       14,   14,   14,   14,   19,   20,   14,   14,   14,   14,
+        1,    1,    1,    1,    1,    1,   21,   14,   22,   23,
 
-       13,   13,   13,   13,   13,   13,   13,   13,   13,   13,
-       13,   13,   13,   13,   13,   13,   13,   13,   13,   13,
-       13,   13,    1,    1,    1,    1,    1,    1,    1,    1,
+       24,   25,   26,   14,   27,   14,   14,   28,   29,   30,
+       31,   32,   33,   34,   35,   36,   37,   38,   14,   14,
+       14,   14,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
@@ -403,40 +412,118 @@ static const YY_CHAR yy_ec[256] =
         1,    1,    1,    1,    1
     } ;
 
-static const YY_CHAR yy_meta[14] =
+static const YY_CHAR yy_meta[39] =
     {   0,
         1,    1,    1,    2,    1,    1,    1,    1,    2,    1,
-        1,    1,    2
+        1,    1,    2,    2,    2,    2,    2,    2,    2,    2,
+        2,    2,    2,    2,    2,    2,    2,    2,    2,    2,
+        2,    2,    2,    2,    2,    2,    2,    2
     } ;
 
-static const flex_int16_t yy_base[24] =
+static const flex_int16_t yy_base[142] =
     {   0,
-        0,    0,   22,   23,   19,   23,   23,   23,   23,   23,
-       23,   11,   11,   23,   23,   14,   15,    7,   23,   23,
-       11,   23,   12
+        0,    0,  224,  225,  221,  225,  225,  225,  225,  225,
+      225,  213,  213,  225,  225,  216,  215,  214,   35,   36,
+      213,   37,   38,   39,   40,   41,   42,   43,   47,  214,
+      206,  225,  225,  208,  225,  225,   45,  207,  225,   46,
+       49,   52,   53,   48,  206,   54,   74,   57,   55,   58,
+       50,  204,  225,  203,   75,   83,   84,   85,   89,  225,
+       87,   91,   95,   92,   94,   96,  225,  101,  225,  225,
+      104,   98,   93,  202,  103,  106,  107,   99,  122,  124,
+      200,  126,  127,  128,  133,  130,  199,  131,  225,  134,
+      198,  135,  197,  139,  138,  225,  140,  136,  143,  196,
+
+      141,  225,  142,  146,  225,  148,  225,  195,  149,  194,
+      150,  151,  225,  154,  193,  155,  152,  225,  192,  225,
+      161,  189,  188,  225,  164,  174,  225,  187,  225,  225,
+      177,  180,  225,  183,  184,  186,  185,  225,  225,  225,
+       90
     } ;
 
-static const flex_int16_t yy_def[24] =
+static const flex_int16_t yy_def[142] =
     {   0,
-       22,    1,   22,   22,   22,   22,   22,   22,   22,   22,
-       22,   22,   22,   22,   22,   23,   22,   22,   22,   22,
-       23,    0,   22
+      140,    1,  140,  140,  140,  140,  140,  140,  140,  140,
+      140,  140,  140,  140,  140,  141,  141,  141,  141,  141,
+      141,  141,  141,  141,  141,  141,  141,  141,  141,  140,
+      140,  140,  140,  141,  140,  140,  141,  141,  140,  141,
+      141,  141,  141,  141,  141,  141,  141,  141,  141,  141,
+      141,  141,  140,  141,  141,  141,  141,  141,  141,  140,
+      141,  141,  141,  141,  141,  141,  140,  141,  140,  140,
+      141,  141,  141,  141,  141,  141,  141,  141,  141,  141,
+      141,  141,  141,  141,  141,  141,  141,  141,  140,  141,
+      141,  141,  141,  141,  141,  140,  141,  141,  141,  141,
+
+      141,  140,  141,  141,  140,  141,  140,  141,  141,  141,
+      141,  141,  140,  141,  141,  141,  141,  140,  141,  140,
+      141,  141,  141,  140,  141,  141,  140,  141,  140,  140,
+      141,  141,  140,  141,  141,  141,  141,  140,  140,    0,
+      140
     } ;
 
-static const flex_int16_t yy_nxt[37] =
+static const flex_int16_t yy_nxt[264] =
     {   0,
         4,    5,    6,    7,    8,    9,   10,   11,   12,   13,
-       14,   15,   16,   21,   20,   18,   17,   20,   19,   18,
-       17,   22,    3,   22,   22,   22,   22,   22,   22,   22,
-       22,   22,   22,   22,   22,   22
+       14,   15,   16,   16,   17,   18,   19,   20,   16,   21,
+       16,   16,   22,   23,   24,   16,   25,   26,   16,   16,
+       16,   27,   16,   28,   29,   16,   16,   16,   33,   33,
+       33,   33,   33,   33,   33,   33,   33,   37,   33,   33,
+       33,   33,   33,   67,   38,   33,   33,   33,   33,   43,
+       33,   33,   52,   40,   47,   44,   50,   41,   45,   46,
+       51,   48,   42,   57,   58,   49,   59,   33,   33,   68,
+       61,   55,   64,   54,   56,   65,   33,   33,   33,   62,
+       33,   34,   33,   66,   33,   33,   33,   33,   33,   33,
+
+       63,   33,   33,   72,   33,   74,   33,   33,   79,   33,
+       33,   71,   75,   76,   80,   81,   88,   73,   82,   83,
+       77,   85,   93,   78,   86,   33,   84,   33,   87,   33,
+       33,   33,   90,   33,   33,   91,   33,   33,   33,   33,
+       92,   33,   33,   33,   33,   33,   33,   97,   94,   33,
+       95,   33,   33,   33,   33,   33,  111,   33,   33,  101,
+       98,   99,  115,  100,   33,  106,  104,   33,  103,  108,
+      110,  109,  112,  117,  122,  125,  114,   33,  121,  119,
+       33,  128,  116,   33,  123,  126,   33,   33,  139,  138,
+      133,  130,  129,  131,  132,  127,  124,  120,  118,  113,
+
+      107,  105,  102,   96,  137,   89,   70,   69,  135,   60,
+       53,   33,  134,  136,   31,   30,   39,   36,   35,   33,
+       32,   31,   30,  140,    3,  140,  140,  140,  140,  140,
+      140,  140,  140,  140,  140,  140,  140,  140,  140,  140,
+      140,  140,  140,  140,  140,  140,  140,  140,  140,  140,
+      140,  140,  140,  140,  140,  140,  140,  140,  140,  140,
+      140,  140,  140
     } ;
 
-static const flex_int16_t yy_chk[37] =
+static const flex_int16_t yy_chk[264] =
     {   0,
         1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
-        1,    1,    1,   23,   21,   18,   17,   16,   13,   12,
-        5,    3,   22,   22,   22,   22,   22,   22,   22,   22,
-       22,   22,   22,   22,   22,   22
+        1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
+        1,    1,    1,    1,    1,    1,    1,    1,    1,    1,
+        1,    1,    1,    1,    1,    1,    1,    1,   19,   20,
+       22,   23,   24,   25,   26,   27,   28,   19,   37,   40,
+       29,   44,   41,   51,   20,   42,   43,   46,   49,   24,
+       48,   50,   37,   22,   26,   24,   28,   23,   24,   25,
+       29,   26,   23,   42,   43,   27,   44,   47,   55,   51,
+       46,   41,   48,   40,   41,   49,   56,   57,   58,   46,
+       61,  141,   59,   50,   62,   64,   73,   65,   63,   66,
+
+       47,   72,   78,   56,   68,   58,   75,   71,   61,   76,
+       77,   55,   59,   59,   62,   63,   73,   57,   64,   65,
+       59,   68,   78,   59,   71,   79,   66,   80,   72,   82,
+       83,   84,   75,   86,   88,   76,   85,   90,   92,   98,
+       77,   95,   94,   97,  101,  103,   99,   82,   79,  104,
+       80,  106,  109,  111,  112,  117,   98,  114,  116,   86,
+       83,   84,  103,   85,  121,   92,   90,  125,   88,   94,
+       97,   95,   99,  106,  112,  116,  101,  126,  111,  109,
+      131,  121,  104,  132,  114,  117,  134,  135,  137,  136,
+      128,  123,  122,  125,  126,  119,  115,  110,  108,  100,
+
+       93,   91,   87,   81,  135,   74,   54,   52,  132,   45,
+       38,   34,  131,  134,   31,   30,   21,   18,   17,   16,
+       13,   12,    5,    3,  140,  140,  140,  140,  140,  140,
+      140,  140,  140,  140,  140,  140,  140,  140,  140,  140,
+      140,  140,  140,  140,  140,  140,  140,  140,  140,  140,
+      140,  140,  140,  140,  140,  140,  140,  140,  140,  140,
+      140,  140,  140
     } ;
 
 static yy_state_type yy_last_accepting_state;
@@ -470,34 +557,10 @@ char *yytext;
 #include "sintatico.h"
 
 static int nlinha = 1;
-static void erro_na_linha(int linha, const char *mensagem);
+static char atomo[TAM_NOME];
 static void yyerror(const char *);
-
-#define YY_USER_ACTION yylloc.first_line = yylloc.last_line = nlinha;
-
-static int palavra_reservada(const char *nome)
-{
-    static const struct {
-        const char *nome;
-        int token;
-    } palavras[] = {
-        {"programa", T_PROG}, {"inicio", T_INICIO}, {"fimprograma", T_FIM},
-        {"leia", T_LEIA}, {"escreva", T_ESCREVA},
-        {"se", T_SE}, {"entao", T_ENTAO}, {"senao", T_SENAO}, {"fimse", T_FIMSE},
-        {"enquanto", T_ENQTO}, {"faca", T_FACA}, {"fimenquanto", T_FIMENQTO},
-        {"inteiro", T_INTEIRO}, {"logico", T_LOGICO}, {"div", T_DIV},
-        {"V", T_V}, {"F", T_F}, {"E", T_E}, {"OU", T_OU}, {"NAO", T_NAO},
-        {"fn", T_FUNCAO}, {"fimfn", T_FIMFUNCAO}, {"retorne", T_RETORNE}
-    };
-
-    for (size_t i = 0; i < sizeof palavras / sizeof palavras[0]; i++)
-        if (strcmp(nome, palavras[i].nome) == 0)
-            return palavras[i].token;
-    return 0;
-}
-#line 499 "lexico.c"
-#define YY_NO_INPUT 1
-#line 501 "lexico.c"
+#line 563 "lexico.c"
+#line 564 "lexico.c"
 
 #define INITIAL 0
 
@@ -557,6 +620,8 @@ extern int yywrap ( void );
 #endif
 
 #ifndef YY_NO_UNPUT
+    
+    static void yyunput ( int c, char *buf_ptr  );
     
 #endif
 
@@ -712,9 +777,11 @@ YY_DECL
 		}
 
 	{
-#line 49 "lexico.l"
+#line 27 "lexico.l"
 
-#line 718 "lexico.c"
+#line 29 "lexico.l"
+    /* Palavras reservadas têm prioridade mesmo antes de um parêntese. */
+#line 785 "lexico.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -741,13 +808,13 @@ yy_match:
 			while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 				{
 				yy_current_state = (int) yy_def[yy_current_state];
-				if ( yy_current_state >= 23 )
+				if ( yy_current_state >= 141 )
 					yy_c = yy_meta[yy_c];
 				}
 			yy_current_state = yy_nxt[yy_base[yy_current_state] + yy_c];
 			++yy_cp;
 			}
-		while ( yy_base[yy_current_state] != 23 );
+		while ( yy_base[yy_current_state] != 225 );
 
 yy_find_action:
 		yy_act = yy_accept[yy_current_state];
@@ -772,106 +839,296 @@ do_action:	/* This label is used only to access EOF actions. */
 			goto yy_find_action;
 
 case 1:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 8;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 50 "lexico.l"
-{ return T_MAIS; }
+#line 30 "lexico.l"
+{ return T_PROG; }
 	YY_BREAK
 case 2:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 6;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 51 "lexico.l"
-{ return T_MENOS; }
+#line 31 "lexico.l"
+{ return T_INICIO; }
 	YY_BREAK
 case 3:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 11;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 52 "lexico.l"
-{ return T_VEZES; }
+#line 32 "lexico.l"
+{ return T_FIM; }
 	YY_BREAK
 case 4:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 4;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 53 "lexico.l"
-{ return T_MAIOR; }
+#line 33 "lexico.l"
+{ return T_LEIA; }
 	YY_BREAK
 case 5:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 7;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 54 "lexico.l"
-{ return T_MENOR; }
+#line 34 "lexico.l"
+{ return T_ESCREVA; }
 	YY_BREAK
 case 6:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 2;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 55 "lexico.l"
-{ return T_IGUAL; }
+#line 35 "lexico.l"
+{ return T_SE; }
 	YY_BREAK
 case 7:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 5;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 56 "lexico.l"
-{ return T_ATRIB; }
+#line 36 "lexico.l"
+{ return T_ENTAO; }
 	YY_BREAK
 case 8:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 5;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 57 "lexico.l"
-{ return T_ABRE; }
+#line 37 "lexico.l"
+{ return T_SENAO; }
 	YY_BREAK
 case 9:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 5;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 58 "lexico.l"
-{ return T_FECHA; }
+#line 38 "lexico.l"
+{ return T_FIMSE; }
 	YY_BREAK
 case 10:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 8;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 60 "lexico.l"
-{
-    int seguido_de_abre = yytext[yyleng - 1] == '(';
-    if (seguido_de_abre)
-        yyless(yyleng - 1);
-
-    int token = palavra_reservada(yytext);
-    if (token)
-        return token;
-    if (yyleng >= TAM_NOME)
-        yyerror("Identificador excede 29 caracteres");
-
-    memcpy(yylval.nome, yytext, (size_t)yyleng + 1);
-    return seguido_de_abre ? T_NOME_FUNCAO : T_IDENTIF;
-}
+#line 39 "lexico.l"
+{ return T_ENQTO; }
 	YY_BREAK
 case 11:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 4;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 75 "lexico.l"
-{
-    errno = 0;
-    long valor = strtol(yytext, NULL, 10);
-    if (errno == ERANGE || valor > INT_MAX)
-        yyerror("Constante inteira fora do intervalo");
-    yylval.numero = (int)valor;
-    return T_NUMERO;
-}
+#line 40 "lexico.l"
+{ return T_FACA; }
 	YY_BREAK
 case 12:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 11;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 84 "lexico.l"
-{ }
+#line 41 "lexico.l"
+{ return T_FIMENQTO; }
 	YY_BREAK
 case 13:
-/* rule 13 can match eol */
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 7;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 85 "lexico.l"
-{ nlinha++; }
+#line 43 "lexico.l"
+{ return T_INTEIRO; }
 	YY_BREAK
 case 14:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 6;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 86 "lexico.l"
-{
-    char mensagem[100];
-    snprintf(mensagem, sizeof mensagem, "Símbolo '%s' desconhecido", yytext);
-    yyerror(mensagem);
-}
+#line 44 "lexico.l"
+{ return T_LOGICO; }
 	YY_BREAK
 case 15:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 2;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
 YY_RULE_SETUP
-#line 91 "lexico.l"
-YY_FATAL_ERROR( "flex scanner jammed" );
+#line 45 "lexico.l"
+{ return T_FUNCAO; }
 	YY_BREAK
-#line 875 "lexico.c"
+case 16:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 5;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
+YY_RULE_SETUP
+#line 46 "lexico.l"
+{ return T_FIMFUNCAO; }
+	YY_BREAK
+case 17:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 7;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
+YY_RULE_SETUP
+#line 47 "lexico.l"
+{ return T_RETORNE; }
+	YY_BREAK
+case 18:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 1;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
+YY_RULE_SETUP
+#line 49 "lexico.l"
+{ return T_V; }
+	YY_BREAK
+case 19:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 1;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
+YY_RULE_SETUP
+#line 50 "lexico.l"
+{ return T_F; }
+	YY_BREAK
+case 20:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 1;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
+YY_RULE_SETUP
+#line 51 "lexico.l"
+{ return T_E; }
+	YY_BREAK
+case 21:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 2;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
+YY_RULE_SETUP
+#line 52 "lexico.l"
+{ return T_OU; }
+	YY_BREAK
+case 22:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 3;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
+YY_RULE_SETUP
+#line 53 "lexico.l"
+{ return T_NAO; }
+	YY_BREAK
+case 23:
+YY_RULE_SETUP
+#line 55 "lexico.l"
+{ return T_MAIS; }
+	YY_BREAK
+case 24:
+YY_RULE_SETUP
+#line 56 "lexico.l"
+{ return T_MENOS; }
+	YY_BREAK
+case 25:
+YY_RULE_SETUP
+#line 57 "lexico.l"
+{ return T_VEZES; }
+	YY_BREAK
+case 26:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp = yy_bp + 3;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
+YY_RULE_SETUP
+#line 58 "lexico.l"
+{ return T_DIV; }
+	YY_BREAK
+case 27:
+YY_RULE_SETUP
+#line 59 "lexico.l"
+{ return T_MAIOR; }
+	YY_BREAK
+case 28:
+YY_RULE_SETUP
+#line 60 "lexico.l"
+{ return T_MENOR; }
+	YY_BREAK
+case 29:
+YY_RULE_SETUP
+#line 61 "lexico.l"
+{ return T_IGUAL; }
+	YY_BREAK
+case 30:
+YY_RULE_SETUP
+#line 62 "lexico.l"
+{ return T_ATRIB; }
+	YY_BREAK
+case 31:
+YY_RULE_SETUP
+#line 63 "lexico.l"
+{ return T_ABRE; }
+	YY_BREAK
+case 32:
+YY_RULE_SETUP
+#line 64 "lexico.l"
+{ return T_FECHA; }
+	YY_BREAK
+/* A barra olha o parêntese sem consumi-lo. */
+case 33:
+*yy_cp = (yy_hold_char); /* undo effects of setting up yytext */
+(yy_c_buf_p) = yy_cp -= 1;
+YY_DO_BEFORE_ACTION; /* set up yytext again */
+YY_RULE_SETUP
+#line 67 "lexico.l"
+{
+                       if (yyleng >= TAM_NOME)
+                           yyerror("Identificador excede 29 caracteres");
+                       strcpy(atomo, yytext);
+                       return T_NOME_FUNCAO;
+                   }
+	YY_BREAK
+case 34:
+YY_RULE_SETUP
+#line 73 "lexico.l"
+{
+                       if (yyleng >= TAM_NOME)
+                           yyerror("Identificador excede 29 caracteres");
+                       strcpy(atomo, yytext);
+                       return T_IDENTIF;
+                   }
+	YY_BREAK
+case 35:
+YY_RULE_SETUP
+#line 79 "lexico.l"
+{
+                       errno = 0;
+                       long valor = strtol(yytext, NULL, 10);
+                       if (errno == ERANGE || valor > INT_MAX)
+                           yyerror("Constante inteira fora do intervalo");
+                       snprintf(atomo, sizeof atomo, "%ld", valor);
+                       return T_NUMERO;
+                   }
+	YY_BREAK
+case 36:
+YY_RULE_SETUP
+#line 87 "lexico.l"
+{ }
+	YY_BREAK
+case 37:
+/* rule 37 can match eol */
+YY_RULE_SETUP
+#line 88 "lexico.l"
+{ nlinha++; }
+	YY_BREAK
+case 38:
+YY_RULE_SETUP
+#line 89 "lexico.l"
+{
+                       char msg[100];
+                       snprintf(msg, sizeof msg, "Símbolo '%s' desconhecido", yytext);
+                       yyerror(msg);
+                   }
+	YY_BREAK
+case 39:
+YY_RULE_SETUP
+#line 94 "lexico.l"
+ECHO;
+	YY_BREAK
+#line 1132 "lexico.c"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1168,7 +1425,7 @@ static int yy_get_next_buffer (void)
 		while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 			{
 			yy_current_state = (int) yy_def[yy_current_state];
-			if ( yy_current_state >= 23 )
+			if ( yy_current_state >= 141 )
 				yy_c = yy_meta[yy_c];
 			}
 		yy_current_state = yy_nxt[yy_base[yy_current_state] + yy_c];
@@ -1196,16 +1453,53 @@ static int yy_get_next_buffer (void)
 	while ( yy_chk[yy_base[yy_current_state] + yy_c] != yy_current_state )
 		{
 		yy_current_state = (int) yy_def[yy_current_state];
-		if ( yy_current_state >= 23 )
+		if ( yy_current_state >= 141 )
 			yy_c = yy_meta[yy_c];
 		}
 	yy_current_state = yy_nxt[yy_base[yy_current_state] + yy_c];
-	yy_is_jam = (yy_current_state == 22);
+	yy_is_jam = (yy_current_state == 140);
 
 		return yy_is_jam ? 0 : yy_current_state;
 }
 
 #ifndef YY_NO_UNPUT
+
+    static void yyunput (int c, char * yy_bp )
+{
+	char *yy_cp;
+    
+    yy_cp = (yy_c_buf_p);
+
+	/* undo effects of setting up yytext */
+	*yy_cp = (yy_hold_char);
+
+	if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
+		{ /* need to shift things up to make room */
+		/* +2 for EOB chars. */
+		int number_to_move = (yy_n_chars) + 2;
+		char *dest = &YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[
+					YY_CURRENT_BUFFER_LVALUE->yy_buf_size + 2];
+		char *source =
+				&YY_CURRENT_BUFFER_LVALUE->yy_ch_buf[number_to_move];
+
+		while ( source > YY_CURRENT_BUFFER_LVALUE->yy_ch_buf )
+			*--dest = *--source;
+
+		yy_cp += (int) (dest - source);
+		yy_bp += (int) (dest - source);
+		YY_CURRENT_BUFFER_LVALUE->yy_n_chars =
+			(yy_n_chars) = (int) YY_CURRENT_BUFFER_LVALUE->yy_buf_size;
+
+		if ( yy_cp < YY_CURRENT_BUFFER_LVALUE->yy_ch_buf + 2 )
+			YY_FATAL_ERROR( "flex scanner push-back overflow" );
+		}
+
+	*--yy_cp = (char) c;
+
+	(yytext_ptr) = yy_bp;
+	(yy_hold_char) = *yy_cp;
+	(yy_c_buf_p) = yy_cp;
+}
 
 #endif
 
@@ -1839,6 +2133,11 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 91 "lexico.l"
+#line 94 "lexico.l"
 
+
+int yywrap(void)
+{
+    return 1;
+}
 

@@ -38,6 +38,10 @@ fimprograma
 
 No exemplo, a função `maior` recebe dois valores inteiros e devolve o maior deles.
 
+## Implementação
+
+A extensão parte da estrutura da Parte 3 do compilador usado em aula. O léxico guarda o texto de identificadores e números em `atomo`. O sintático usa `empilha` e `desempilha` para guardar tipos, posições na tabela de símbolos e rótulos, e chama `testaTipo` nas operações binárias. A mesma pilha registra os argumentos de cada chamada e o fluxo dos comandos de retorno.
+
 ## Tecnologias utilizadas
 
 - **C** — implementação do compilador e suas rotinas auxiliares.

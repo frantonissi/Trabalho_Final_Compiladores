@@ -12,10 +12,10 @@ make
 ./simples teste1.simples
 ```
 
-As duas últimas linhas compilam o mesmo arquivo de entrada e gravam a tradução em `teste1.mvs`. Para executar a tradução, use a Máquina Virtual Simples. Na organização de pastas usada na validação, o comando foi:
+As duas últimas linhas compilam o mesmo arquivo de entrada e gravam a tradução em `teste1.mvs`. Com o executável `mvs` da Parte 3 no diretório do projeto, rode o seguinte comando.
 
 ```bash
-../Compiladores/Parte3/mvs teste1.mvs
+./mvs teste1.mvs
 ```
 
 Use `make limpa` para remover o executável e os arquivos que Flex e Bison geram. Em seguida, `make` recompila o projeto a partir dos quatro arquivos do ZIP.
@@ -42,18 +42,19 @@ As funções aparecem entre as declarações globais e o `inicio` do programa pr
 
 ## O que cada arquivo faz
 
-| Arquivo | Responsabilidade |
-| --- | --- |
-| `lexico.l` | Reconhece palavras reservadas, identificadores, números e operadores. Entrega tokens e valores ao Bison. |
+| Arquivo       | Responsabilidade                                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lexico.l`    | Reconhece palavras reservadas, identificadores, números e operadores. Entrega tokens e valores ao Bison.                                           |
 | `sintatico.y` | Define a gramática, executa as verificações semânticas e emite a tradução MVS durante as reduções. Também contém o ponto de entrada do compilador. |
-| `utils.c` | Mantém a tabela de símbolos e reúne as rotinas de consulta, verificação de tipos e geração de instruções. |
-| `makefile` | Gera `lexico.c` com Flex e `sintatico.c`, `sintatico.h` e `sintatico.output` com Bison. O GCC compila o C gerado e produz `simples`. |
+| `utils.c`     | Mantém a pilha semântica e a tabela de símbolos. Reúne as operações de empilhar, desempilhar e verificar tipos.                                    |
+| `makefile`    | Gera `lexico.c` com Flex e `sintatico.c`, `sintatico.h` e `sintatico.output` com Bison. O GCC compila o C gerado e produz `simples`.               |
+
 
 ### 1. Análise léxica
 
-O Flex lê caracteres e reconhece `fn`, `fimfn` e `retorne` como palavras reservadas. Quando reconhece um identificador, verifica se o caractere imediatamente seguinte é `(`. Se for, devolve `T_NOME_FUNCAO`. Caso contrário, devolve `T_IDENTIF`. A ação `yyless` devolve o parêntese à entrada para que a leitura seguinte produza `T_ABRE`.
+Cada palavra reservada tem uma regra no Flex, incluindo `fn`, `fimfn` e `retorne`. A regra `{identificador}/"("` devolve `T_NOME_FUNCAO` quando há um `(` logo após o nome. A barra olha o caractere seguinte e deixa o parêntese na entrada para o token `T_ABRE`. Uma palavra reservada continua sendo reconhecida pela própria regra em casos como `NAO(V)` e `escreva(3)`.
 
-A classificação consulta as palavras reservadas antes de classificar o identificador. Isso preserva expressões como `NAO(V)` e comandos como `escreva(3)`. O scanner também preenche `yylval` com o texto do identificador ou o valor numérico. Cada token guarda seu próprio valor na pilha do Bison, o que permite consultar um nome mesmo depois de ler a expressão que vem em seguida.
+O léxico guarda em `atomo` o texto do último identificador, nome de função ou número. O sintático usa esse texto na ação que reconhece o token. Em `a <- b + 1`, por exemplo, a ação da atribuição guarda a posição de `a` na pilha antes de ler a expressão, porque `atomo` será preenchido novamente ao ler `b` e `1`. O léxico atualiza `nlinha` a cada quebra de linha e usa `yywrap()` para indicar que acabou a entrada.
 
 ### 2. Análise sintática
 
@@ -61,19 +62,23 @@ O Bison organiza os tokens em construções da linguagem. A regra `funcao` agrup
 
 A regra `termo` admite uma `chamada`. Por isso o resultado pode aparecer em uma atribuição, em uma operação, em `escreva`, em outro `retorne` ou como argumento de outra função. Os operadores mantêm a precedência da linguagem base. Por exemplo, o parser agrupa `a + b * c` como `a + (b * c)`.
 
-Nas ações do Bison, `$1`, `$2` e `$3` referenciam valores de símbolos da regra e `$$` define o valor da redução. Uma expressão carrega seu tipo. A regra `argumentos` carrega a função chamada e a quantidade já lida. Cada chamada aninhada tem seu próprio registro na pilha do parser, inclusive quando duas chamadas usam a mesma função.
+Como na Parte 3, `lista_comandos` usa `comando lista_comandos`, com uma alternativa vazia. As ações de `se` e `enquanto` empilham os rótulos dos saltos com a marca `'r'` e os recuperam ao fechar cada trecho.
 
 ### 3. Análise semântica
 
 A tabela registra nome, categoria, tipo e endereço. Para cada função, guarda também seu rótulo de entrada e os tipos dos parâmetros na ordem da declaração. O endereço de uma variável global é absoluto e o de um parâmetro ou de uma variável local é relativo à base da chamada.
 
+A pilha semântica guarda tipos com `'t'`, posições na tabela com `'p'` e rótulos com `'r'`. Em `2 + 3`, os dois números empilham `INT`. A ação de `+` chama `testaTipo(INT, INT, INT)`, que desempilha os dois tipos, confere os operandos e empilha `INT` como tipo do resultado. Na atribuição, a ação final desempilha o tipo da expressão e a posição da variável para compará-los.
+
 A assinatura é preenchida antes de compilar o corpo. Isso permite chamar a própria função durante a compilação desse corpo. A busca também permite chamar funções declaradas anteriormente. A ordem das declarações importa para chamadas entre funções porque a análise percorre o código uma vez.
 
 Cada função abre um escopo para seus parâmetros e variáveis locais. A busca começa pelo símbolo inserido mais recentemente, de modo que um nome local pode encobrir um global. É erro declarar o mesmo nome duas vezes no mesmo escopo. Ao terminar a função, o compilador descarta suas entradas locais e mantém a assinatura disponível para outras chamadas.
 
-Na chamada, cada tipo é comparado ao parâmetro da mesma posição, e o fechamento do parêntese verifica a quantidade final. No `retorne`, o tipo da expressão deve coincidir com o tipo do cabeçalho. Uma função `logico` pode retornar `a > b`, cujo resultado é lógico. Usar uma variável como função ou uma função como variável gera erro.
+No início de uma chamada, o compilador empilha a posição da função com `'p'` e a contagem de argumentos com `'a'`. Cada argumento produz um tipo, que é comparado ao parâmetro correspondente. Ao fechar o parêntese, o compilador verifica a quantidade final e deixa o tipo de retorno no topo. Uma chamada aninhada empilha sua própria posição e contagem acima dos dados da chamada externa.
 
-Para evitar chegar a `fimfn` sem produzir um valor, o compilador analisa o fluxo de comandos. Um `retorne` direto encerra o caminho. Uma seleção garante o retorno quando os dois ramos garantem. Uma repetição pode executar zero vezes segundo essa análise. Se o único `retorne` estiver no laço, escreva também o retorno que corresponde ao caminho após o laço.
+No `retorne`, o tipo da expressão deve coincidir com o tipo do cabeçalho. Uma função `logico` pode retornar `a > b`, cujo resultado é lógico. Usar uma variável como função ou uma função como variável gera erro.
+
+Cada bloco de comandos guarda na pilha, com `'v'`, se o fluxo garante um retorno. Um `retorne` direto marca o bloco. Um `se` marca o bloco que o contém quando os dois ramos garantem retorno. Como uma repetição pode executar zero vezes, um `retorne` dentro dela, por si só, ainda permite chegar a `fimfn`. Nesse caso, escreva também o retorno para o caminho após o laço.
 
 ## Como a MVS executa funções
 
@@ -114,13 +119,13 @@ A estrutura da seleção inclui um salto e um rótulo de junção. Se o ramo já
 
 ## Diagnósticos e arquivos de saída
 
-O compilador informa a linha e a causa nos erros léxicos, sintáticos e semânticos. Os erros de sintaxe informam também o token encontrado e os esperados. O código sai primeiro em um arquivo temporário no diretório de destino. Após uma compilação bem-sucedida, esse arquivo é renomeado para `.mvs`. Em caso de erro, o temporário é removido e uma tradução anterior fica disponível. A execução retorna `0` em caso de sucesso, `10` em caso de erro de compilação e `20` em caso de erro de uso ou de arquivo.
+O compilador usa `nlinha` para informar a linha em que detecta o erro. Os erros de sintaxe informam também o token encontrado e os esperados que o analisador consegue determinar naquele ponto. A entrada é aberta com `fopen`, e as instruções são escritas durante a análise em um arquivo temporário da biblioteca C. O compilador só abre o `.mvs` definitivo com `fopen` após uma análise bem-sucedida. Uma entrada inválida preserva a tradução anterior. A execução retorna `0` em caso de sucesso, `10` em caso de erro de compilação e `20` em caso de erro de uso ou de arquivo.
 
 Os literais inteiros fora do intervalo são rejeitados no léxico. Em valores com mais de cinco dígitos, o gerador usa uma sequência de constantes menores, multiplicações e somas para respeitar o formato lido pela MVS usada na validação.
 
 ## Casos verificados
 
-As traduções dos quatro exemplos foram comparadas com as listagens do PDF, incluindo instruções, operandos e rótulos, e executadas na MVS.
+As traduções dos quatro exemplos foram comparadas com as da versão anterior do trabalho, incluindo instruções, operandos e rótulos, e executadas na MVS da Parte 3.
 
 | Exemplo | Entrada | Saída |
 | --- | --- | --- |
@@ -129,7 +134,7 @@ As traduções dos quatro exemplos foram comparadas com as listagens do PDF, inc
 | `quadrado(quadrado(x))` | `3` | `81` |
 | `fatorial(x)` | `5` e `0` | `120` e `1` |
 
-Também foram executadas funções sem parâmetros, retorno lógico, leitura de variável local, alteração de parâmetro por valor, retorno dentro de laço e recursão com variável local. Entre os erros verificados estão quantidade incorreta de argumentos, troca de tipo, espaço antes de `(`, retorno fora de função, retorno incompatível e nomes fora do seu escopo.
+Também foram executadas funções sem parâmetros, retorno lógico, leitura de variável local, alteração de parâmetro por valor e retorno dentro de laço. Os programas `mdc` e `teste` da Parte 3 produziram a mesma tradução do compilador do professor. Entre os erros verificados estão quantidade incorreta de argumentos, troca de tipo, espaço antes de `(`, retorno fora de função, retorno incompatível e nomes fora do seu escopo.
 
 ## Perguntas para a prova
 

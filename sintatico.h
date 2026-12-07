@@ -44,19 +44,6 @@
 #if YYDEBUG
 extern int yydebug;
 #endif
-/* "%code requires" blocks.  */
-#line 37 "sintatico.y"
-
-    enum { TAM_NOME = 30 };
-
-    typedef enum { INT, LOG } Tipo;
-
-    typedef struct {
-        int funcao;
-        int quantidade;
-    } Chamada;
-
-#line 60 "sintatico.h"
 
 /* Token kinds.  */
 #ifndef YYTOKENTYPE
@@ -64,84 +51,58 @@ extern int yydebug;
   enum yytokentype
   {
     YYEMPTY = -2,
-    YYEOF = 0,                     /* "fim do arquivo"  */
+    YYEOF = 0,                     /* "end of file"  */
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
-    T_PROG = 258,                  /* "programa"  */
-    T_INICIO = 259,                /* "inicio"  */
-    T_FIM = 260,                   /* "fimprograma"  */
-    T_IDENTIF = 261,               /* "identificador"  */
-    T_NOME_FUNCAO = 262,           /* "nome de função seguido de '(' sem espaço"  */
-    T_LEIA = 263,                  /* "leia"  */
-    T_ESCREVA = 264,               /* "escreva"  */
-    T_ENQTO = 265,                 /* "enquanto"  */
-    T_FACA = 266,                  /* "faca"  */
-    T_FIMENQTO = 267,              /* "fimenquanto"  */
-    T_SE = 268,                    /* "se"  */
-    T_ENTAO = 269,                 /* "entao"  */
-    T_SENAO = 270,                 /* "senao"  */
-    T_FIMSE = 271,                 /* "fimse"  */
-    T_ATRIB = 272,                 /* "<-"  */
-    T_VEZES = 273,                 /* "*"  */
-    T_DIV = 274,                   /* "div"  */
-    T_MAIS = 275,                  /* "+"  */
-    T_MENOS = 276,                 /* "-"  */
-    T_MAIOR = 277,                 /* ">"  */
-    T_MENOR = 278,                 /* "<"  */
-    T_IGUAL = 279,                 /* "="  */
-    T_E = 280,                     /* "E"  */
-    T_OU = 281,                    /* "OU"  */
-    T_V = 282,                     /* "V"  */
-    T_F = 283,                     /* "F"  */
-    T_NUMERO = 284,                /* "número"  */
-    T_NAO = 285,                   /* "NAO"  */
-    T_ABRE = 286,                  /* "("  */
-    T_FECHA = 287,                 /* ")"  */
-    T_LOGICO = 288,                /* "logico"  */
-    T_INTEIRO = 289,               /* "inteiro"  */
-    T_FUNCAO = 290,                /* "fn"  */
-    T_FIMFUNCAO = 291,             /* "fimfn"  */
-    T_RETORNE = 292                /* "retorne"  */
+    T_PROG = 258,                  /* T_PROG  */
+    T_INICIO = 259,                /* T_INICIO  */
+    T_FIM = 260,                   /* T_FIM  */
+    T_IDENTIF = 261,               /* T_IDENTIF  */
+    T_NOME_FUNCAO = 262,           /* T_NOME_FUNCAO  */
+    T_NUMERO = 263,                /* T_NUMERO  */
+    T_LEIA = 264,                  /* T_LEIA  */
+    T_ESCREVA = 265,               /* T_ESCREVA  */
+    T_ENQTO = 266,                 /* T_ENQTO  */
+    T_FACA = 267,                  /* T_FACA  */
+    T_FIMENQTO = 268,              /* T_FIMENQTO  */
+    T_SE = 269,                    /* T_SE  */
+    T_ENTAO = 270,                 /* T_ENTAO  */
+    T_SENAO = 271,                 /* T_SENAO  */
+    T_FIMSE = 272,                 /* T_FIMSE  */
+    T_ATRIB = 273,                 /* T_ATRIB  */
+    T_VEZES = 274,                 /* T_VEZES  */
+    T_DIV = 275,                   /* T_DIV  */
+    T_MAIS = 276,                  /* T_MAIS  */
+    T_MENOS = 277,                 /* T_MENOS  */
+    T_MAIOR = 278,                 /* T_MAIOR  */
+    T_MENOR = 279,                 /* T_MENOR  */
+    T_IGUAL = 280,                 /* T_IGUAL  */
+    T_E = 281,                     /* T_E  */
+    T_OU = 282,                    /* T_OU  */
+    T_V = 283,                     /* T_V  */
+    T_F = 284,                     /* T_F  */
+    T_NAO = 285,                   /* T_NAO  */
+    T_ABRE = 286,                  /* T_ABRE  */
+    T_FECHA = 287,                 /* T_FECHA  */
+    T_LOGICO = 288,                /* T_LOGICO  */
+    T_INTEIRO = 289,               /* T_INTEIRO  */
+    T_FUNCAO = 290,                /* T_FUNCAO  */
+    T_FIMFUNCAO = 291,             /* T_FIMFUNCAO  */
+    T_RETORNE = 292                /* T_RETORNE  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
-union YYSTYPE
-{
-#line 48 "sintatico.y"
-
-    char nome[TAM_NOME];
-    int numero;
-    Tipo tipo;
-    Chamada chamada;
-
-#line 121 "sintatico.h"
-
-};
-typedef union YYSTYPE YYSTYPE;
+typedef int YYSTYPE;
 # define YYSTYPE_IS_TRIVIAL 1
 # define YYSTYPE_IS_DECLARED 1
 #endif
 
-/* Location type.  */
-#if ! defined YYLTYPE && ! defined YYLTYPE_IS_DECLARED
-typedef struct YYLTYPE YYLTYPE;
-struct YYLTYPE
-{
-  int first_line;
-  int first_column;
-  int last_line;
-  int last_column;
-};
-# define YYLTYPE_IS_DECLARED 1
-# define YYLTYPE_IS_TRIVIAL 1
-#endif
-
 
 extern YYSTYPE yylval;
-extern YYLTYPE yylloc;
+
 
 int yyparse (void);
 
